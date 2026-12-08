@@ -2,6 +2,7 @@
 import { state, save } from "../store.js";
 import { esc } from "../util.js";
 import { toast } from "../ui.js";
+import { renderInboxCard } from "./inbox.js";
 
 export function renderGmailSettings(el) {
   const g = state.settings.gmail;
@@ -15,7 +16,8 @@ export function renderGmailSettings(el) {
       <label>Google OAuth Client ID<input name="clientId" placeholder="xxxx.apps.googleusercontent.com" value="${esc(g.clientId)}"></label>
       <label>Scan emails from<input name="scanFrom" type="date" value="${esc(g.scanFrom)}"></label>
     </form>
-    ${g.clientId ? `<div class="row"><button class="btn primary" data-gm="sync">↻ Sync now</button><button class="btn" data-gm="rescan">Re-scan from start date</button><button class="btn" data-gm="disconnect">Disconnect Gmail</button></div>` : ""}
+    ${g.clientId ? `<div class="row"><button class="btn" data-gm="rescan">Re-scan from start date</button><button class="btn" data-gm="disconnect">Disconnect Gmail</button></div>` : ""}
+    <div id="inbox-card"></div>
     ${state.gmailLog.length ? `<details><summary>What the last sync saw (${state.gmailLog.length} emails)</summary>
       <p class="small muted">If a real application shows as "ignored", tell me its subject line and I can add a rule.</p>
       <div class="scanlog">${state.gmailLog.map(l => `<div><b>${esc(l.result)}</b> · ${esc(l.subject)}<br><span class="muted">${esc(l.from)} · ${new Date(l.date).toLocaleDateString()}</span></div>`).join("")}</div>
@@ -36,6 +38,8 @@ export function renderGmailSettings(el) {
       You're on <code>${esc(origin)}</code>; this origin must be in the list from step 4.</p>
     </details>`;
 
+  renderInboxCard(el.querySelector("#inbox-card"));
+
   el.querySelector(".gm-form").addEventListener("change", e => {
     const t = e.target;
     if (t.name === "clientId") g.clientId = t.value.trim();
@@ -47,8 +51,7 @@ export function renderGmailSettings(el) {
     const act = e.target.closest("[data-gm]")?.dataset.gm;
     if (!act) return;
     const gm = await import("../gmail.js");
-    if (act === "sync") { location.hash = "#/today"; gm.syncGmail(); }
-    if (act === "rescan") { location.hash = "#/today"; gm.syncGmail({ rescan: true }); }
+    if (act === "rescan") gm.syncGmail({ rescan: true });
     if (act === "disconnect" && confirm("Disconnect Gmail and clear pending suggestions?")) gm.disconnectGmail();
   });
 }

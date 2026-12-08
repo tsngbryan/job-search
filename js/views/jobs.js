@@ -21,7 +21,7 @@ export function renderJobs(root) {
       ${STATUSES.filter(s => counts[s.id]).map(s => `<button class="chip ${ui.status === s.id ? "on" : ""}" data-status="${s.id}">${s.emoji} ${s.id} ${counts[s.id]}</button>`).join("")}
     </div>
     <div class="row-between small">
-      <a href="#/questions" class="link">🎤 Question bank</a>
+      <span></span>
       <label>Sort <select class="sort">
         <option value="date" ${ui.sort === "date" ? "selected" : ""}>Date applied</option>
         <option value="update" ${ui.sort === "update" ? "selected" : ""}>Last update</option>

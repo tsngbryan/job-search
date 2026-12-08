@@ -1,7 +1,7 @@
 // Dev only: ?seed=demo replaces local data with ~40 sample applications.
 import { replaceState, defaults, state, save } from "./store.js";
 import { today, addDays, uid } from "./util.js";
-import { SOURCES, EFFORT_TYPES } from "./content.js";
+import { SOURCES, EFFORT_TYPES, MOOD_REASONS } from "./content.js";
 import { checkBadges } from "./gamify.js";
 
 const COMPANIES = ["Acme", "Globex", "Initech", "Umbrella", "Hooli", "Stark Industries", "Wayne Enterprises", "Wonka", "Cyberdyne",
@@ -30,8 +30,8 @@ export function seedDemo() {
       interviews: path.includes("Interview") ? [{ date: history[2].date, round: "Hiring manager", interviewer: "Sam", questions: "Tell me about yourself\nA time you handled conflict\nWhy this company?", reflection: "Talk more about impact.", feeling: 4 }] : [],
     });
   }
-  for (let i = 0; i < 50; i++) d.effort.push({ id: uid(), date: addDays(t, -((Math.random() * 30) | 0)), type: pick(EFFORT_TYPES).id, note: "" });
-  for (let i = 1; i <= 12; i++) d.moods.push({ date: addDays(t, -i), value: 2 + ((Math.random() * 3) | 0) });
+  for (let i = 0; i < 50; i++) d.effort.push({ id: uid(), date: addDays(t, -((Math.random() * 30) | 0)), type: pick(EFFORT_TYPES).id, note: "Sample activity", minutes: pick([15, 30, 60]) });
+  for (let i = 1; i <= 12; i++) { const v = 1 + ((Math.random() * 5) | 0); d.moods.push({ date: addDays(t, -i), value: v, reasons: [pick(MOOD_REASONS[v - 1]), pick(MOOD_REASONS[v - 1])].filter((x, k, a) => a.indexOf(x) === k), note: "" }); }
   d.wins.push({ id: uid(), date: addDays(t, -3), text: "Nice reply from a recruiter", emoji: "💌" });
   d.progress.xp = 640;
   replaceState(d);

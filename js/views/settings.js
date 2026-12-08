@@ -1,12 +1,14 @@
 import { state, save, exportJSON, exportCSV, importJSON, resetAll, backupFilename } from "../store.js";
 import { APP_VERSION, WHATS_NEW } from "../content.js";
-import { esc, download } from "../util.js";
+import { esc, download, today, daysBetween } from "../util.js";
 import { toast, modal } from "../ui.js";
 import { openWeeklyReview } from "./review.js";
 import { renderGmailSettings } from "./gmail-settings.js";
 
 export function renderSettings(root) {
   const s = state.settings;
+  const lastBackup = s.lastBackupAt ? daysBetween(s.lastBackupAt.slice(0, 10), today()) : null;
+  const backupDue = state.applications.length > 0 && (lastBackup === null || lastBackup > 7);
   root.innerHTML = `
     <header class="page-head"><h1>Settings</h1></header>
     <section class="card">
@@ -25,6 +27,7 @@ export function renderSettings(root) {
 
     <section class="card">
       <h2>Backup</h2>
+      ${backupDue ? `<div class="banner warn">💾 ${lastBackup === null ? "You haven't backed up yet." : `Last backup was ${lastBackup} days ago.`} Your data lives only on this device.</div>` : ""}
       <p class="muted small">Your data lives only in this browser on this device. Export a backup now and then.
       ${s.lastBackupAt ? `Last backup: ${new Date(s.lastBackupAt).toLocaleDateString()}.` : "No backup yet."}</p>
       <div class="stack">

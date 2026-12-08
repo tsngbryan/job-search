@@ -3,7 +3,7 @@ import { state, onChange } from "./store.js";
 import { autoGhost } from "./gamify.js";
 import { renderToday } from "./views/today.js";
 import { renderJobs } from "./views/jobs.js";
-import { renderJob, renderQuestions } from "./views/job.js";
+import { renderJob } from "./views/job.js";
 import { renderWins } from "./views/wins.js";
 import { renderStats } from "./views/stats.js";
 import { renderSettings } from "./views/settings.js";
@@ -14,7 +14,6 @@ const routes = [
   [/^#\/today$/, renderToday, "today"],
   [/^#\/jobs$/, renderJobs, "jobs"],
   [/^#\/job\/([\w-]+)$/, renderJob, "jobs"],
-  [/^#\/questions$/, renderQuestions, "jobs"],
   [/^#\/wins$/, renderWins, "wins"],
   [/^#\/stats$/, renderStats, "stats"],
   [/^#\/settings$/, renderSettings, "settings"],

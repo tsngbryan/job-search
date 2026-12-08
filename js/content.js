@@ -3,8 +3,8 @@
 //  here. No other file needs to change.
 // =============================================================
 
-export const APP_VERSION = "1.1.0";
-export const WHATS_NEW = "Gmail now adds applications and updates statuses by itself, plus an activity heatmap and auto-ghosting.";
+export const APP_VERSION = "1.2.0";
+export const WHATS_NEW = "Calmer Today page, a work log, mood reasons, a status dropdown and a tidier Wins page.";
 
 export const DEFAULT_NAME = "Tse Siong";
 // Gmail sync ignores emails before this date (editable in Settings).
@@ -69,15 +69,28 @@ export const RESPONDED = ["Screening", "Interview", "Offer", "Rejected"];
 
 export const SOURCES = ["LinkedIn", "MyCareersFuture", "JobStreet", "Referral", "Company site", "Indeed", "Recruiter", "Other"];
 
+// "What else did you work on?" — the non-application work that keeps a search moving.
 export const EFFORT_TYPES = [
-  { id: "networking",     label: "Networking",     emoji: "🤝" },
-  { id: "follow-up",      label: "Follow-up",      emoji: "📬" },
-  { id: "learning",       label: "Learning",       emoji: "📚" },
-  { id: "portfolio",      label: "Portfolio",      emoji: "🛠️" },
-  { id: "interview-prep", label: "Interview prep", emoji: "🎯" },
+  { id: "networking",     label: "Networking",     emoji: "🤝", hint: "e.g. Coffee chat with a former colleague" },
+  { id: "follow-up",      label: "Follow-up",      emoji: "📬", hint: "e.g. Emailed the recruiter at Acme" },
+  { id: "learning",       label: "Learning",       emoji: "📚", hint: "e.g. SQL course, module 3" },
+  { id: "portfolio",      label: "Portfolio",      emoji: "🛠️", hint: "e.g. Wrote up a case study" },
+  { id: "interview-prep", label: "Interview prep", emoji: "🎯", hint: "e.g. Practised STAR answers" },
+  { id: "resume",         label: "Résumé & profile", emoji: "📝", hint: "e.g. Updated LinkedIn headline" },
+  { id: "research",       label: "Research",       emoji: "🔎", hint: "e.g. Shortlisted 10 companies to target" },
 ];
+export const DURATIONS = [15, 30, 60, 120]; // minutes
 
 export const MOODS = ["😩", "😕", "😐", "🙂", "😄"];
+export const MOOD_LABELS = ["Rough", "Meh", "Okay", "Good", "Great"];
+// Standard "why" options under each face (index 0 = 😩). Edit freely.
+export const MOOD_REASONS = [
+  ["Rejection", "Ghosted again", "No responses", "Burnt out", "Money worries", "Poor sleep"],
+  ["Slow progress", "Self-doubt", "Tired", "Interview nerves", "Feeling isolated", "Comparing myself"],
+  ["Waiting to hear back", "Steady day", "Low motivation", "Busy with other things", "Just okay"],
+  ["Made progress", "Good conversation", "Learned something", "Exercised", "Rested well", "Productive day"],
+  ["Interview invite", "Positive reply", "Great networking", "Finished something big", "Feeling confident", "Offer!"],
+];
 
 export const WIN_EMOJIS = ["🎉", "💪", "🌟", "🙌", "☀️", "🧠", "💌", "🏆", "🌱", "🔥"];
 export const WIN_EXAMPLES = [

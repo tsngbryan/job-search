@@ -57,6 +57,24 @@ function sparkline() {
     <p class="muted small">Average ${MOODS[Math.round(avg) - 1]} over the last ${m.length} check-ins.</p>`;
 }
 
+// Most common reasons on tough days (😩😕) and good days (🙂😄), last 60 days.
+function moodReasons() {
+  const since = addDays(today(), -60);
+  const recent = state.moods.filter(m => m.date >= since);
+  const top = list => {
+    const c = {};
+    for (const m of list) for (const r of m.reasons || []) c[r] = (c[r] || 0) + 1;
+    return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  };
+  const block = (title, rows, color) => rows.length ? `<h3>${title}</h3>${rows.map(([r, n]) => `<div class="hbar"><span class="hbar-lbl">${esc(r)}</span>
+    <div class="bar"><span style="width:${(n / rows[0][1]) * 100}%;background:${color}"></span></div><span class="hbar-val">${n}</span></div>`).join("")}` : "";
+  const tough = top(recent.filter(m => m.value <= 2)), good = top(recent.filter(m => m.value >= 4));
+  const notes = recent.filter(m => m.note).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  if (!tough.length && !good.length && !notes.length) return `<p class="muted small">Pick a reason after tapping a face on Today, and the patterns show up here.</p>`;
+  return block("What drags you down", tough, "#f87171") + block("What lifts you up", good, "#22c55e")
+    + (notes.length ? `<h3>Recent notes</h3>${notes.map(m => `<p class="small">${MOODS[m.value - 1]} <span class="muted">${fmtDate(m.date)}</span> · ${esc(m.note)}</p>`).join("")}` : "");
+}
+
 export function renderStats(root) {
   const all = applied();
   const total = all.length;
@@ -89,7 +107,7 @@ export function renderStats(root) {
       ${rateTable("By résumé version", groupRates("resumeVersion"))}
     </section>
 
-    <section class="card"><h2>Mood</h2>${sparkline()}</section>
+    <section class="card"><h2>Mood</h2>${sparkline()}${moodReasons()}</section>
 
     <section class="card"><h2>Weekly reviews</h2>
       ${reviews.length ? reviews.map(r => `<details><summary>Week of ${fmtDate(r.weekOf)}${r.focus ? ` · 🎯 ${esc(r.focus)}` : ""}</summary>

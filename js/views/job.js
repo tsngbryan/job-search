@@ -4,7 +4,6 @@ import { STATUSES, SOURCES, COPY, MOODS } from "../content.js";
 import { esc, fmtDate, safeUrl, today } from "../util.js";
 import { setStatus } from "../gamify.js";
 import { modal, formData, toast } from "../ui.js";
-import { statusPill } from "./jobs.js";
 import { resumeVersions } from "./forms.js";
 
 const FIELDS = [
@@ -17,13 +16,19 @@ export function renderJob(root, id) {
   if (!a) { root.innerHTML = `<div class="empty">That application doesn't exist anymore. <a href="#/jobs">Back to Jobs</a></div>`; return; }
 
   root.innerHTML = `
-    <header class="page-head"><a href="#/jobs" class="link">← Jobs</a>${statusPill(a.status)}</header>
+    <header class="page-head"><a href="#/jobs" class="link">← Jobs</a></header>
     <h1>${esc(a.company)}</h1>
     <p class="muted">${esc(a.role)}${safeUrl(a.link) ? ` · <a href="${safeUrl(a.link)}" target="_blank" rel="noopener">Open posting ↗</a>` : ""}</p>
 
     <section class="card">
       <h2>Status</h2>
-      <div class="chips">${STATUSES.map(s => `<button class="chip ${a.status === s.id ? "on" : ""}" data-status="${s.id}">${s.emoji} ${s.id}</button>`).join("")}</div>
+      <div class="status-row">
+        <span class="pill big" style="--c:${STATUSES.find(s => s.id === a.status)?.color}">${STATUSES.find(s => s.id === a.status)?.emoji} ${esc(a.status)}</span>
+        <select class="status-select" aria-label="Change status">
+          <option value="">Change status…</option>
+          ${STATUSES.filter(s => s.id !== a.status).map(s => `<option value="${s.id}">${s.emoji} ${s.id}</option>`).join("")}
+        </select>
+      </div>
       <ol class="timeline">${[...a.history].reverse().map(h => `<li><b>${esc(h.status)}</b>${h.note ? ` · ${esc(h.note)}` : ""} <span class="muted small">${fmtDate(h.date)}${h.via === "gmail" ? " · via Gmail 📧" : ""}</span></li>`).join("")}</ol>
     </section>
 
@@ -57,10 +62,12 @@ export function renderJob(root, id) {
         ${v.questions ? `<div class="small pre">${esc(v.questions)}</div>` : ""}
         ${v.reflection ? `<div class="small muted pre">${esc(v.reflection)}</div>` : ""}</div>
         <div class="row"><button class="chip" data-edit-int="${i}">Edit</button><button class="chip" data-del-int="${i}">✕</button></div></div>`).join("")
-        : `<p class="muted small">After each interview, jot down the questions. They go into your question bank.</p>`}
+        : `<p class="muted small">After each interview, jot down the questions and how it went.</p>`}
     </section>
 
     <button class="btn danger" data-act="delete">Delete application</button>`;
+
+  root.querySelector(".status-select").addEventListener("change", e => { if (e.target.value) setStatus(a, e.target.value); });
 
   const form = root.querySelector(".details");
   form.addEventListener("change", e => {
@@ -75,8 +82,7 @@ export function renderJob(root, id) {
     const b = e.target.closest("button");
     if (!b) return;
     const d = b.dataset;
-    if (d.status) setStatus(a, d.status);
-    else if (d.act === "contact") editContact(a);
+    if (d.act === "contact") editContact(a);
     else if (d.editContact) editContact(a, +d.editContact);
     else if (d.delContact) { a.contacts.splice(+d.delContact, 1); save(); }
     else if (d.act === "interview") editInterview(a);
@@ -133,18 +139,4 @@ function editInterview(a, i) {
     } else a.interviews[i] = f;
     save(); close();
   }));
-}
-
-export function renderQuestions(root) {
-  const groups = state.applications
-    .map(a => ({ a, qs: a.interviews.flatMap(v => (v.questions || "").split("\n").map(q => q.trim()).filter(Boolean).map(q => ({ q, round: v.round, date: v.date }))) }))
-    .filter(g => g.qs.length);
-  root.innerHTML = `
-    <header class="page-head"><a href="#/jobs" class="link">← Jobs</a></header>
-    <h1>Question bank 🎤</h1>
-    <p class="muted">Every question you've been asked, so you can practise the patterns.</p>
-    ${groups.length ? groups.map(({ a, qs }) => `<section class="card">
-      <h2><a href="#/job/${a.id}">${esc(a.company)}</a> <span class="muted small">${esc(a.role)}</span></h2>
-      <ul class="qlist">${qs.map(x => `<li>${esc(x.q)} <span class="muted small">${esc(x.round || "")} · ${fmtDate(x.date)}</span></li>`).join("")}</ul>
-    </section>`).join("") : `<div class="empty">No questions logged yet. Log an interview from a job's page and its questions show up here.</div>`}`;
 }

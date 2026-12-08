@@ -247,3 +247,48 @@ summary { cursor: pointer; }
 .hm-legend .hm-cell { width: 10px; min-width: 10px; }
 .scanlog { max-height: 320px; overflow: auto; }
 .scanlog div { padding: 5px 0; border-top: 1px solid var(--line); font-size: .8rem; }
+
+/* month calendar */
+.cal-head { margin-bottom: 8px; }
+.cal-head .chip { min-height: 32px; padding: 2px 12px; }
+.cal-head .chip:disabled { opacity: .3; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 8px; }
+.cal-grid > span { text-align: center; font-size: .7rem; color: var(--muted); }
+.cal-day { aspect-ratio: 1; border-radius: 9px; background: var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-style: normal; font-size: .78rem; color: var(--text); line-height: 1.1; }
+.cal-day b { font-size: .68rem; }
+.cal-day.l1 { background: #fdba74; color: #3b1d06; }
+.cal-day.l2 { background: #fb923c; color: #2b1300; }
+.cal-day.l3 { background: #f97316; color: #fff; }
+.cal-day.l4 { background: #c2410c; color: #fff; }
+.cal-day.effort { background: color-mix(in srgb, #a78bfa 45%, var(--line)); }
+.cal-day.future { background: transparent; color: var(--muted); opacity: .5; }
+.cal-day.today { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* kind words */
+.kind { background: var(--grad); color: #fff; border: 0; padding: 22px 20px; position: relative; }
+.kind .kind-label { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
+.kind blockquote { margin: 8px 0 12px; font-size: 1.3rem; line-height: 1.35; font-weight: 600; }
+.kind button { background: #ffffff33; color: #fff; border: 0; border-radius: 999px; padding: 7px 14px; font: inherit; font-size: .85rem; cursor: pointer; }
+
+/* work log + mood reasons */
+.work-form { display: flex; flex-direction: column; gap: 10px; }
+.chip.sm { font-size: .82rem; padding: 5px 11px; min-height: 34px; }
+.work-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.work-list li { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: .9rem; }
+.work-list li > span:first-child { font-size: 1.2rem; }
+.work-list .grow { flex: 1; min-width: 0; }
+.mood-why { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.status-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.status-row select { width: auto; flex: 1; min-width: 160px; }
+.pill.big { font-size: .95rem; padding: 6px 14px; }
+
+/* wins list */
+.win-list { list-style: none; margin: 0; padding: 0; }
+.win-list li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.win-list li:first-child { border-top: 0; }
+.win-list .win-emoji { font-size: 1.5rem; }
+.win-list .grow { flex: 1; }
+.level-card { display: flex; gap: 14px; align-items: center; }
+.level-card .lvl { font-size: 2rem; font-weight: 800; background: var(--grad); color: #fff; border-radius: 16px; width: 64px; height: 64px; display: grid; place-items: center; flex: none; }
+.inbox-box { border: 1.5px solid var(--line); border-radius: 16px; padding: 12px; margin: 12px 0; }

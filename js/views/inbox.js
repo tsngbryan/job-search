@@ -20,7 +20,7 @@ export async function renderInboxCard(el) {
   const appOptions = sel => `<option value="">— pick application —</option>` + state.applications
     .map(a => `<option value="${a.id}" ${a.id === sel ? "selected" : ""}>${esc(a.company)} · ${esc(a.role)}</option>`).join("");
 
-  el.innerHTML = `<section class="card">
+  el.innerHTML = `<section class="inbox-box">
     <div class="row-between"><h2>📧 Inbox updates ${items.length ? `<span class="pill">${items.length}</span>` : ""}</h2>
       <button class="chip" data-gm="sync" ${gm.isSyncing() ? "disabled" : ""}>${gm.isSyncing() ? "Syncing…" : "↻ Sync Gmail"}</button></div>
     <p class="muted small">Last checked ${sinceSync(g.lastSyncAt)}.${items.length ? " These emails couldn't be matched to an application:" : ""}</p>

@@ -82,7 +82,6 @@ export function award(xp, label, quiet = false) {
   if (!quiet) toast(`+${xp} XP · ${label}`);
   const after = levelInfo();
   if (after.level > before) {
-    autoWin(`Reached level ${after.level}: ${after.title}`, "⬆️");
     setTimeout(() => { toast(`Level up! You're now a ${after.title} 🎉`); confetti(true); }, 500);
   }
 }
@@ -113,7 +112,6 @@ export function checkBadges() {
   for (const b of BADGES) {
     if (!have.has(b.id) && b.check(s)) {
       state.progress.badges.push({ id: b.id, earnedAt: new Date().toISOString() });
-      autoWin(`Earned the ${b.name} badge`, b.emoji);
       setTimeout(() => { toast(`Badge unlocked: ${b.emoji} ${b.name}`); confetti(); }, 700);
     }
   }
@@ -180,8 +178,8 @@ export function autoGhost() {
   return stale.length;
 }
 
-export function logEffort(type, note = "") {
-  state.effort.push({ id: uid(), date: today(), type, note });
+export function logEffort(type, note = "", minutes = 0) {
+  state.effort.push({ id: uid(), date: today(), type, note, minutes });
   const label = EFFORT_TYPES.find(e => e.id === type)?.label || type;
   const s = streakInfo();
   award(XP.effort, `${label} logged${s.todayDone ? " · streak safe 🔥" : ""}`);
@@ -195,12 +193,15 @@ export function addWin(text, emoji) {
   finish();
 }
 
+// Today's mood. Changing the face clears reasons picked for a different face.
 export function setMood(value) {
   const t = today();
+  const old = state.moods.find(m => m.date === t);
   state.moods = state.moods.filter(m => m.date !== t);
-  state.moods.push({ date: t, value });
+  state.moods.push({ date: t, value, reasons: old?.value === value ? old.reasons || [] : [], note: old?.note || "" });
   save();
 }
+export const todayMood = () => state.moods.find(m => m.date === today());
 
 export function addReview(review) {
   state.reviews = state.reviews.filter(r => r.weekOf !== review.weekOf);
