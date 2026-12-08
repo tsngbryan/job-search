@@ -1,0 +1,117 @@
+/* =============================================================
+   COUNTRYSIDE — watercolour sky, rolling hills, soft rounded cards.
+   Night: starry sky over the fields.
+   ============================================================= */
+@font-face { font-family: "Zen Maru Gothic"; src: url("../fonts/zen-maru-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Zen Maru Gothic"; src: url("../fonts/zen-maru-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root[data-style="meadow"] {
+  --ink: #2f3e34;
+  --sky-top: #a8d8f0;
+  --sky-bottom: #fdf6e3;
+  --bg: var(--sky-bottom);
+  --card: #fffdf7e6;
+  --text: #2f3e34;
+  --muted: #64776a;
+  --line: #2f3e3418;
+  --accent: #4f9a57;              /* fresh green */
+  --accent2: #f2a541;             /* sun */
+  --grad: linear-gradient(135deg, #6cbf6b, #3f8f4f);
+  --soft: #eef7e4;
+  --shadow: 0 10px 26px #3c6b4a26;
+  --radius: 24px;
+  --art-opacity: 1;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-style="meadow"]:not([data-theme="light"]) {
+    --sky-top: #0f1b33; --sky-bottom: #2b3d55; --bg: #1a2740; --card: #22324ce6; --text: #eef3ea; --muted: #a9b8c4;
+    --line: #eef3ea1f; --soft: #2a3b55; --accent: #8fd18f; --shadow: 0 10px 26px #0006; --art-opacity: .45; color-scheme: dark;
+  }
+}
+:root[data-style="meadow"][data-theme="dark"] {
+  --sky-top: #0f1b33; --sky-bottom: #2b3d55; --bg: #1a2740; --card: #22324ce6; --text: #eef3ea; --muted: #a9b8c4;
+  --line: #eef3ea1f; --soft: #2a3b55; --accent: #8fd18f; --shadow: 0 10px 26px #0006; --art-opacity: .45; color-scheme: dark;
+}
+
+:root[data-style="meadow"] body {
+  font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", system-ui, sans-serif; font-weight: 500;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 60%) fixed;
+}
+/* stars at night */
+:root[data-style="meadow"][data-theme="dark"] body {
+  background-image: radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#fff9 1px, transparent 1.5px),
+    linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 70%);
+  background-size: 120px 140px, 70px 90px, auto; background-position: 10px 20px, 40px 60px, 0 0; background-attachment: fixed;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-style="meadow"]:not([data-theme="light"]) body {
+    background-image: radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#fff9 1px, transparent 1.5px),
+      linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 70%);
+    background-size: 120px 140px, 70px 90px, auto; background-position: 10px 20px, 40px 60px, 0 0; background-attachment: fixed;
+  }
+}
+:root[data-style="meadow"] body::before {
+  content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 42vh; z-index: -1; pointer-events: none;
+  background: url("art/meadow-hills.svg") bottom center / cover no-repeat; opacity: var(--art-opacity);
+}
+
+:root[data-style="meadow"] h1, :root[data-style="meadow"] h2, :root[data-style="meadow"] .streak,
+:root[data-style="meadow"] .ring-num, :root[data-style="meadow"] .stat-row b, :root[data-style="meadow"] .lvl { font-weight: 700; }
+:root[data-style="meadow"] h2 { color: var(--accent); }
+
+:root[data-style="meadow"] .card { background: var(--card); border: 0; border-radius: 24px; box-shadow: var(--shadow); backdrop-filter: blur(6px); }
+:root[data-style="meadow"] input, :root[data-style="meadow"] select, :root[data-style="meadow"] textarea {
+  background: #ffffffb3; border: 1.5px solid #4f9a5733; border-radius: 16px; font-family: inherit;
+}
+:root[data-style="meadow"][data-theme="dark"] input, :root[data-style="meadow"][data-theme="dark"] select, :root[data-style="meadow"][data-theme="dark"] textarea { background: #1a2740; }
+:root[data-style="meadow"] .btn { border-radius: 999px; font-family: inherit; border: 1.5px solid #4f9a5740; }
+:root[data-style="meadow"] .btn.primary { background: var(--grad); color: #fff; border: 0; box-shadow: 0 6px 16px #3f8f4f55; }
+:root[data-style="meadow"] .chip { border-radius: 999px; border: 1.5px solid #4f9a5740; background: #ffffffaa; font-family: inherit; }
+:root[data-style="meadow"][data-theme="dark"] .chip { background: #22324c; }
+:root[data-style="meadow"] .chip.on { background: var(--grad); color: #fff; border-color: transparent; }
+
+/* kind words: a patch of sky with a cloud */
+:root[data-style="meadow"] .kind {
+  background: linear-gradient(160deg, #7cc4ea, #bfe4f6 70%, #fdf1d6); color: #24425a; border: 0; position: relative; overflow: hidden;
+}
+:root[data-style="meadow"] .kind::after {
+  content: ""; position: absolute; right: -20px; top: 14px; width: 120px; height: 40px; border-radius: 40px; background: #ffffffcc;
+  box-shadow: 30px -14px 0 -4px #ffffffcc, 60px 2px 0 -8px #ffffffcc;
+}
+:root[data-style="meadow"] .kind::before {
+  content: ""; position: absolute; left: -26px; bottom: -26px; width: 80px; height: 80px; border-radius: 50%;
+  background: radial-gradient(circle, #ffd36e, #f2a541); opacity: .85;
+}
+:root[data-style="meadow"] .kind blockquote, :root[data-style="meadow"] .kind .kind-label { position: relative; z-index: 1; }
+:root[data-style="meadow"] .kind button { position: relative; z-index: 1; background: #ffffffaa; color: #24425a; }
+
+:root[data-style="meadow"] .bar { background: #4f9a5722; height: 12px; }
+:root[data-style="meadow"] .bar span { background: var(--grad); }
+:root[data-style="meadow"] .bar.xp span { background: linear-gradient(90deg, #7cc4ea, #4a90c2); }
+:root[data-style="meadow"] .ring-fg { stroke: var(--accent); }
+:root[data-style="meadow"] .ring-bg { stroke: #4f9a5722; }
+
+:root[data-style="meadow"] .cal-day, :root[data-style="meadow"] .hm-cell { border-radius: 12px; background: #ffffff66; }
+:root[data-style="meadow"][data-theme="dark"] .cal-day { background: #ffffff10; }
+:root[data-style="meadow"] .cal-day.l1, :root[data-style="meadow"] .hm-cell.l1 { background: #c8e6b0; color: #2f3e34; }
+:root[data-style="meadow"] .cal-day.l2, :root[data-style="meadow"] .hm-cell.l2 { background: #94cf82; color: #1f3324; }
+:root[data-style="meadow"] .cal-day.l3, :root[data-style="meadow"] .hm-cell.l3 { background: #5aa25a; color: #fff; }
+:root[data-style="meadow"] .cal-day.l4, :root[data-style="meadow"] .hm-cell.l4 { background: #2f7a3f; color: #fff; }
+:root[data-style="meadow"] .cal-day.effort, :root[data-style="meadow"] .hm-cell.effort { background: #bfe4f6; color: #24425a; }
+:root[data-style="meadow"] .cal-day.future, :root[data-style="meadow"] .hm-cell.future { background: transparent; }
+:root[data-style="meadow"] .cal-day.today, :root[data-style="meadow"] .hm-cell.today { outline: 3px solid var(--accent2); }
+
+:root[data-style="meadow"] .badge { border-radius: 22px; border: 0; background: var(--card); }
+:root[data-style="meadow"] .badge.on { background: linear-gradient(160deg, #fff7d6, #e8f6dc); box-shadow: var(--shadow); }
+:root[data-style="meadow"][data-theme="dark"] .badge.on { background: linear-gradient(160deg, #3a4a63, #2d4a3a); }
+:root[data-style="meadow"] .level-card .lvl { background: radial-gradient(circle at 35% 35%, #ffd36e, #f2a541); color: #5a3a00; border-radius: 50%; }
+
+:root[data-style="meadow"] .tabs { background: #fffdf7d9; border-top: 0; box-shadow: 0 -6px 20px #3c6b4a1f; backdrop-filter: blur(10px); }
+:root[data-style="meadow"][data-theme="dark"] .tabs { background: #1a2740e6; }
+:root[data-style="meadow"] .tabs a.on { color: var(--accent); }
+:root[data-style="meadow"] .toast { background: #2f3e34; border-radius: 999px; }
+:root[data-style="meadow"] .chart .c-apps { fill: #5aa25a; }
+:root[data-style="meadow"] .chart .c-effort { fill: #7cc4ea; }
+:root[data-style="meadow"] .spark polyline { stroke: var(--accent); }
+:root[data-style="meadow"] .mood.on { background: #fff3c4; border-color: var(--accent2); border-radius: 50%; }

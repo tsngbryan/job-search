@@ -1,0 +1,166 @@
+/* =============================================================
+   DOODLE THEME — pencil on paper (light) / chalk on board (dark).
+   Everything above sets layout; this layer sets the look.
+   ============================================================= */
+@font-face { font-family: "Patrick Hand"; src: url("../fonts/patrick-hand.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Gochi Hand"; src: url("../fonts/gochi-hand.woff2") format("woff2"); font-display: swap; }
+
+:root[data-style="doodle"] {
+  --ink: #2d2a32;                 /* pencil lines */
+  --paper: #fdfbf4;
+  --bg: var(--paper);
+  --bg2: none;
+  --card: #fffef9;
+  --text: var(--ink);
+  --muted: #6f6a73;
+  --line: #2d2a3233;
+  --accent: #e8590c;              /* orange marker */
+  --accent2: #f08c00;
+  --hi: #ffe066;                  /* yellow highlighter */
+  --hi2: #a5d8ff;                 /* blue highlighter */
+  --hi3: #ffc9de;                 /* pink highlighter */
+  --grad: var(--hi);
+  --soft: #fff3bf;
+  --shadow: 3px 4px 0 var(--ink);
+  --radius: 0;
+  --wobble: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  --wobble2: 15px 255px 15px 225px / 225px 15px 255px 15px;
+  --hatch: repeating-linear-gradient(-45deg, var(--accent) 0 3px, transparent 3px 6px);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-style="doodle"]:not([data-theme="light"]) {
+    --ink: #f1efe6; --paper: #2b3a33; --bg: #2b3a33; --card: #31423a; --text: #f1efe6; --muted: #b9c4bd;
+    --line: #f1efe633; --soft: #3d4f45; --hi: #fff3a3; --accent: #ffb06b; --shadow: 3px 4px 0 #00000055;
+  }
+}
+:root[data-style="doodle"][data-theme="dark"] {
+  --ink: #f1efe6; --paper: #2b3a33; --bg: #2b3a33; --card: #31423a; --text: #f1efe6; --muted: #b9c4bd;
+  --line: #f1efe633; --soft: #3d4f45; --hi: #fff3a3; --accent: #ffb06b; --shadow: 3px 4px 0 #00000055;
+}
+
+:root[data-style="doodle"] body {
+  font-family: "Patrick Hand", "Comic Sans MS", "Segoe Print", cursive;
+  font-size: 18px; letter-spacing: .2px;
+  /* faint notebook grid */
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-attachment: scroll;
+}
+@media (prefers-color-scheme: dark) { :root[data-style="doodle"]:not([data-theme="light"]) body { background-image: none; } }
+:root[data-style="doodle"][data-theme="dark"] body { background-image: none; }
+
+:root[data-style="doodle"] h1, :root[data-style="doodle"] h2, :root[data-style="doodle"] h3, :root[data-style="doodle"] .streak, :root[data-style="doodle"] .big-num, :root[data-style="doodle"] .lvl, :root[data-style="doodle"] .ring-num, :root[data-style="doodle"] .stat-row b, :root[data-style="doodle"] .kind blockquote {
+  font-family: "Gochi Hand", "Patrick Hand", cursive; font-weight: 400; letter-spacing: .5px;
+}
+:root[data-style="doodle"] h1 { font-size: 2.1rem; }
+:root[data-style="doodle"] h2 { font-size: 1.45rem; }
+/* highlighter swipe behind section titles */
+:root[data-style="doodle"] h2:not(.section-title)::after { content: none; }
+:root[data-style="doodle"] .page-head h1, :root[data-style="doodle"] .hero h1 {
+  display: inline; background: linear-gradient(transparent 55%, var(--hi) 55% 90%, transparent 90%); padding: 0 4px;
+}
+:root[data-style="doodle"][data-theme="dark"] .page-head h1, :root[data-style="doodle"][data-theme="dark"] .hero h1 { background: none; text-decoration: underline wavy var(--accent); text-underline-offset: 6px; }
+@media (prefers-color-scheme: dark) { :root[data-style="doodle"]:not([data-theme="light"]) .page-head h1, :root[data-style="doodle"]:not([data-theme="light"]) .hero h1 { background: none; text-decoration: underline wavy var(--accent); text-underline-offset: 6px; } }
+:root[data-style="doodle"] .hero, :root[data-style="doodle"] .page-head { margin-bottom: 10px; }
+
+/* sketchy boxes */
+:root[data-style="doodle"] .card, :root[data-style="doodle"] .modal, :root[data-style="doodle"] .badge, :root[data-style="doodle"] .btn, :root[data-style="doodle"] input, :root[data-style="doodle"] select, :root[data-style="doodle"] textarea, :root[data-style="doodle"] .banner, :root[data-style="doodle"] .soft, :root[data-style="doodle"] .toast, :root[data-style="doodle"] .inbox-box, :root[data-style="doodle"] .win, :root[data-style="doodle"] .level-card .lvl {
+  border: 2px solid var(--ink) !important;
+  border-radius: var(--wobble) !important;
+  box-shadow: var(--shadow);
+  backdrop-filter: none;
+}
+:root[data-style="doodle"] .card:nth-of-type(even), :root[data-style="doodle"] .badge:nth-child(even) { border-radius: var(--wobble2) !important; }
+:root[data-style="doodle"] .card { background: var(--card); }
+:root[data-style="doodle"] .card:nth-of-type(3n) { transform: rotate(-.35deg); }
+:root[data-style="doodle"] .card:nth-of-type(3n+1) { transform: rotate(.25deg); }
+:root[data-style="doodle"] .card.job:hover { transform: rotate(-.6deg) translateY(-1px); }
+:root[data-style="doodle"] input, :root[data-style="doodle"] select, :root[data-style="doodle"] textarea { box-shadow: none; background: var(--card); font-family: inherit; font-size: 1.05rem; }
+:root[data-style="doodle"] input:focus, :root[data-style="doodle"] select:focus, :root[data-style="doodle"] textarea:focus { background: var(--soft); }
+
+:root[data-style="doodle"] .btn { font-family: inherit; font-size: 1.1rem; background: var(--card); box-shadow: 2px 3px 0 var(--ink); }
+:root[data-style="doodle"] .btn.primary { background: var(--hi); color: #2d2a32; box-shadow: 2px 3px 0 var(--ink); }
+:root[data-style="doodle"] .btn:active { transform: translate(2px, 3px); box-shadow: none; }
+:root[data-style="doodle"] .btn.danger { color: #c92a2a; }
+
+:root[data-style="doodle"] .chip {
+  font-family: inherit; font-size: 1rem; background: var(--card);
+  border: 1.5px solid var(--ink); border-radius: var(--wobble2);
+}
+:root[data-style="doodle"] .chip.on { background: var(--hi); color: #2d2a32; border-color: var(--ink); }
+:root[data-style="doodle"] .chip.sm { font-size: .95rem; }
+:root[data-style="doodle"] .pill { border: 1.5px solid var(--ink); border-radius: var(--wobble); background: color-mix(in srgb, var(--c, var(--hi)) 35%, transparent); font-size: .9rem; }
+
+/* kind words: a sticky note */
+:root[data-style="doodle"] .kind {
+  background: var(--hi) !important; color: #2d2a32; transform: rotate(-1deg) !important;
+  box-shadow: 4px 6px 0 #2d2a3233, var(--shadow);
+}
+:root[data-style="doodle"] .kind::before { /* tape */
+  content: ""; position: absolute; top: -12px; left: 50%; width: 90px; height: 24px; transform: translateX(-50%) rotate(2deg);
+  background: #ffffffaa; border: 1px dashed #2d2a3255;
+}
+:root[data-style="doodle"] .kind blockquote { font-size: 1.6rem; }
+:root[data-style="doodle"] .kind button { background: transparent; color: #2d2a32; border: 1.5px solid #2d2a32; border-radius: var(--wobble2); font-family: inherit; font-size: 1rem; }
+
+/* progress: hatched pencil fill inside a drawn outline */
+:root[data-style="doodle"] .bar { background: transparent; border: 1.5px solid var(--ink); border-radius: var(--wobble2); height: 14px; }
+:root[data-style="doodle"] .bar span { background: var(--hatch); border-radius: 0; }
+:root[data-style="doodle"] .bar.xp span { background: repeating-linear-gradient(-45deg, #4dabf7 0 3px, transparent 3px 6px); }
+:root[data-style="doodle"] .ring-bg { stroke: var(--line); stroke-dasharray: 4 5; }
+:root[data-style="doodle"] .ring-fg { stroke: var(--accent); stroke-width: 10; }
+:root[data-style="doodle"] .ring circle { stroke-linecap: round; }
+
+/* calendar & heatmap: doodled squares */
+:root[data-style="doodle"] .cal-day, :root[data-style="doodle"] .hm-cell { border: 1.5px solid var(--ink); border-radius: var(--wobble2); background: transparent; }
+:root[data-style="doodle"] .cal-day.l1, :root[data-style="doodle"] .hm-cell.l1 { background: color-mix(in srgb, var(--hi) 70%, transparent); color: #2d2a32; }
+:root[data-style="doodle"] .cal-day.l2, :root[data-style="doodle"] .hm-cell.l2 { background: #ffa94d; color: #2d2a32; }
+:root[data-style="doodle"] .cal-day.l3, :root[data-style="doodle"] .hm-cell.l3 { background: var(--hatch), #ffa94d; color: #2d2a32; }
+:root[data-style="doodle"] .cal-day.l4, :root[data-style="doodle"] .hm-cell.l4 { background: #e8590c; color: #fff; }
+:root[data-style="doodle"] .cal-day.effort, :root[data-style="doodle"] .hm-cell.effort { background: repeating-linear-gradient(45deg, #b197fc66 0 3px, transparent 3px 7px); }
+:root[data-style="doodle"] .cal-day.future, :root[data-style="doodle"] .hm-cell.future { border-style: dashed; border-color: var(--line); }
+:root[data-style="doodle"] .cal-day.today, :root[data-style="doodle"] .hm-cell.today { outline: none; box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--accent); }
+:root[data-style="doodle"] .cal-day { font-size: .95rem; }
+
+/* tabs: a torn strip of paper */
+:root[data-style="doodle"] .tabs { background: var(--card); border-top: 2px solid var(--ink); backdrop-filter: none; }
+:root[data-style="doodle"] .tabs a { font-size: .95rem; }
+:root[data-style="doodle"] .tabs a.on { color: var(--text); }
+:root[data-style="doodle"] .tabs a.on span { filter: none; }
+:root[data-style="doodle"] .tabs a.on::after { content: ""; display: block; width: 70%; height: 6px; margin-top: 1px; background: var(--hi); border-radius: var(--wobble); }
+
+/* lists and dividers look ruled */
+:root[data-style="doodle"] .item, :root[data-style="doodle"] .nudge, :root[data-style="doodle"] .suggest, :root[data-style="doodle"] .work-list li, :root[data-style="doodle"] .win-list li, :root[data-style="doodle"] details, :root[data-style="doodle"] .timeline li { border-color: var(--line); }
+:root[data-style="doodle"] .timeline { border-left: 2px dashed var(--ink); }
+:root[data-style="doodle"] .timeline li::before { background: var(--card); border: 2px solid var(--ink); }
+
+/* badges: stickers */
+:root[data-style="doodle"] .badge { background: var(--card); box-shadow: 2px 3px 0 var(--ink); }
+:root[data-style="doodle"] .badge.on { background: color-mix(in srgb, var(--hi) 45%, var(--card)); transform: rotate(-1.5deg); }
+:root[data-style="doodle"] .badge.on:nth-child(even) { transform: rotate(1.5deg); background: color-mix(in srgb, var(--hi2) 45%, var(--card)); }
+:root[data-style="doodle"] .badge:not(.on) { border-style: dashed !important; box-shadow: none; }
+:root[data-style="doodle"] .level-card .lvl { background: var(--hi); color: #2d2a32; }
+
+/* charts in pencil */
+:root[data-style="doodle"] .chart .c-apps { fill: #ffa94d; stroke: var(--ink); stroke-width: 1.5; }
+:root[data-style="doodle"] .chart .c-effort { fill: #b197fc; stroke: var(--ink); stroke-width: 1.5; }
+:root[data-style="doodle"] .dot { border: 1.5px solid var(--ink); }
+:root[data-style="doodle"] .c-axis { stroke: var(--ink); stroke-width: 2; }
+:root[data-style="doodle"] .c-lbl, :root[data-style="doodle"] .c-val { font-family: "Patrick Hand", cursive; font-size: 11px; }
+:root[data-style="doodle"] .spark polyline { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 1 0; }
+
+:root[data-style="doodle"] .toast { background: var(--hi); color: #2d2a32; font-size: 1.05rem; }
+:root[data-style="doodle"] .toast button { color: #c92a2a; }
+:root[data-style="doodle"] .modal-wrap { background: #2d2a3266; }
+:root[data-style="doodle"] .modal { background: var(--paper); }
+:root[data-style="doodle"] .banner { background: var(--soft); }
+:root[data-style="doodle"] .mood.on { background: var(--hi); border: 2px solid var(--ink); border-radius: 50%; }
+:root[data-style="doodle"] .emoji.on { background: var(--hi); border-color: var(--ink); }
+:root[data-style="doodle"] a { color: var(--accent); text-decoration-style: wavy; }
+:root[data-style="doodle"] .link { font-family: inherit; font-size: 1.05rem; }
+
+@media (prefers-reduced-motion: reduce) { :root[data-style="doodle"] .card, :root[data-style="doodle"] .badge.on, :root[data-style="doodle"] .kind { transform: none !important; } }
+

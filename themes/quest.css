@@ -1,0 +1,120 @@
+/* =============================================================
+   QUEST SCROLL — parchment, crimson and gold, illuminated letters.
+   Night: candlelit hall.
+   ============================================================= */
+@font-face { font-family: "MedievalSharp"; src: url("../fonts/medieval-sharp.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "IM Fell English"; src: url("../fonts/im-fell-english.woff2") format("woff2"); font-display: swap; }
+
+:root[data-style="quest"] {
+  --ink: #3b2414;
+  --paper: #efdcb1;
+  --bg: var(--paper);
+  --card: #f7ead0;
+  --text: #3b2414;
+  --muted: #7a5c3e;
+  --line: #8b5a2b40;
+  --accent: #8b1e1e;              /* crimson */
+  --gold: #b8860b;
+  --accent2: var(--gold);
+  --grad: linear-gradient(180deg, #a52a2a, #7a1717);
+  --soft: #ecd9a8;
+  --shadow: 0 4px 14px #5b3a1e33;
+  --radius: 6px;
+  --art-opacity: 1;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-style="quest"]:not([data-theme="light"]) {
+    --ink: #f1e0b8; --paper: #1e140c; --bg: #1e140c; --card: #2b1d12; --text: #f1e0b8; --muted: #c9ab7e;
+    --line: #d4a64a40; --soft: #3a2817; --accent: #e0a63a; --shadow: 0 4px 18px #0009; --art-opacity: .6; color-scheme: dark;
+  }
+}
+:root[data-style="quest"][data-theme="dark"] {
+  --ink: #f1e0b8; --paper: #1e140c; --bg: #1e140c; --card: #2b1d12; --text: #f1e0b8; --muted: #c9ab7e;
+  --line: #d4a64a40; --soft: #3a2817; --accent: #e0a63a; --shadow: 0 4px 18px #0009; --art-opacity: .6; color-scheme: dark;
+}
+
+:root[data-style="quest"] body {
+  font-family: "IM Fell English", Georgia, serif; font-size: 17px;
+  background: var(--paper);
+  background-image: radial-gradient(ellipse at center, transparent 55%, #8b5a2b33 100%),
+    radial-gradient(#8b5a2b10 1px, transparent 1px);
+  background-size: auto, 9px 9px;
+  background-attachment: fixed, scroll;
+}
+:root[data-style="quest"] body::before {
+  content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 40vh; z-index: -1; pointer-events: none;
+  background: url("art/quest-hills.svg") bottom center / cover no-repeat; opacity: var(--art-opacity);
+}
+:root[data-style="quest"][data-theme="dark"] body::before { filter: invert(.85) sepia(1); }
+@media (prefers-color-scheme: dark) { :root[data-style="quest"]:not([data-theme="light"]) body::before { filter: invert(.85) sepia(1); } }
+
+:root[data-style="quest"] h1, :root[data-style="quest"] h2, :root[data-style="quest"] h3, :root[data-style="quest"] .streak,
+:root[data-style="quest"] .ring-num, :root[data-style="quest"] .stat-row b, :root[data-style="quest"] .lvl, :root[data-style="quest"] .big-num,
+:root[data-style="quest"] .tabs a, :root[data-style="quest"] .btn {
+  font-family: "MedievalSharp", "IM Fell English", serif; font-weight: 400;
+}
+:root[data-style="quest"] h1, :root[data-style="quest"] h2 { color: var(--accent); }
+:root[data-style="quest"] h1 { font-size: 2rem; }
+/* illuminated capital on page titles */
+:root[data-style="quest"] .hero h1::first-letter, :root[data-style="quest"] .page-head h1::first-letter {
+  font-size: 1.25em; line-height: 1; padding: 0 6px; margin-right: 3px;
+  background: var(--accent); color: var(--gold); border: 2px solid var(--gold); border-radius: 4px;
+  box-shadow: inset 0 0 0 2px #00000033;
+}
+:root[data-style="quest"] h2 { font-size: 1.3rem; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+:root[data-style="quest"] h2::before { content: "❧ "; color: var(--gold); }
+
+:root[data-style="quest"] .card {
+  background: var(--card); border: 3px double #8b5a2b; border-radius: 6px;
+  box-shadow: var(--shadow), inset 0 0 24px #8b5a2b22;
+}
+:root[data-style="quest"] input, :root[data-style="quest"] select, :root[data-style="quest"] textarea {
+  background: #fff8e8aa; border: 1px solid #8b5a2b80; border-radius: 4px; font-family: inherit; color: var(--text);
+}
+:root[data-style="quest"][data-theme="dark"] input, :root[data-style="quest"][data-theme="dark"] select, :root[data-style="quest"][data-theme="dark"] textarea { background: #1e140c; }
+:root[data-style="quest"] .btn { border: 2px solid #8b5a2b; background: var(--card); border-radius: 4px; }
+:root[data-style="quest"] .btn.primary { background: var(--grad); color: #f7d97a; border: 2px solid var(--gold); box-shadow: 0 3px 0 #4a0f0f; }
+:root[data-style="quest"] .chip { border: 1.5px solid #8b5a2b; background: var(--card); border-radius: 4px; font-family: inherit; }
+:root[data-style="quest"] .chip.on { background: var(--grad); color: #f7d97a; border-color: var(--gold); }
+:root[data-style="quest"] .pill { border: 1px solid #8b5a2b; border-radius: 4px; }
+
+/* kind words: an unrolled scroll */
+:root[data-style="quest"] .kind {
+  background: linear-gradient(90deg, #d9bf86, #f7ead0 8%, #f7ead0 92%, #d9bf86); color: #3b2414;
+  border: 0; border-radius: 14px / 40px; text-align: center; padding: 26px 22px; box-shadow: 0 10px 24px #5b3a1e44;
+}
+:root[data-style="quest"] .kind .kind-label { color: #8b1e1e; font-family: "MedievalSharp", serif; letter-spacing: .15em; }
+:root[data-style="quest"] .kind blockquote { font-family: "IM Fell English", serif; font-style: italic; font-size: 1.45rem; }
+:root[data-style="quest"] .kind button { background: #8b1e1e; color: #f7d97a; border-radius: 4px; }
+
+/* gold progress */
+:root[data-style="quest"] .bar { background: #8b5a2b22; border: 1px solid #8b5a2b80; height: 12px; border-radius: 3px; }
+:root[data-style="quest"] .bar span { background: linear-gradient(180deg, #f2c94c, #b8860b); border-radius: 2px; }
+:root[data-style="quest"] .bar.xp span { background: linear-gradient(180deg, #c0392b, #7a1717); }
+:root[data-style="quest"] .ring-fg { stroke: var(--gold); }
+:root[data-style="quest"] .ring-bg { stroke: #8b5a2b33; }
+
+/* calendar: wax seals */
+:root[data-style="quest"] .cal-day, :root[data-style="quest"] .hm-cell { background: transparent; border: 1px solid var(--line); border-radius: 50%; }
+:root[data-style="quest"] .cal-day.l1, :root[data-style="quest"] .hm-cell.l1 { background: #f2c94c99; }
+:root[data-style="quest"] .cal-day.l2, :root[data-style="quest"] .hm-cell.l2 { background: #d4a017; }
+:root[data-style="quest"] .cal-day.l3, :root[data-style="quest"] .hm-cell.l3 { background: #a52a2a; color: #f7d97a; }
+:root[data-style="quest"] .cal-day.l4, :root[data-style="quest"] .hm-cell.l4 { background: #6e1010; color: #f7d97a; }
+:root[data-style="quest"] .cal-day.effort, :root[data-style="quest"] .hm-cell.effort { background: #6b8e2355; }
+:root[data-style="quest"] .cal-day.today, :root[data-style="quest"] .hm-cell.today { outline: 2px solid var(--gold); }
+
+:root[data-style="quest"] .badge { background: var(--card); border: 2px solid #8b5a2b55; border-radius: 50% 50% 8px 8px; }
+:root[data-style="quest"] .badge.on { border: 2px solid var(--gold); box-shadow: 0 0 0 3px #8b1e1e33, var(--shadow); }
+:root[data-style="quest"] .level-card .lvl { background: var(--grad); color: #f7d97a; border: 2px solid var(--gold); border-radius: 50% 50% 10px 10px; }
+
+/* leather tab bar */
+:root[data-style="quest"] .tabs { background: #3b2414; border-top: 3px solid var(--gold); }
+:root[data-style="quest"] .tabs a { color: #d9bf86; }
+:root[data-style="quest"] .tabs a.on { color: #f7d97a; }
+:root[data-style="quest"] .toast { background: #3b2414; color: #f7d97a; border: 1px solid var(--gold); }
+:root[data-style="quest"] .modal { background: var(--card); border: 3px double #8b5a2b; }
+:root[data-style="quest"] .chart .c-apps { fill: #a52a2a; }
+:root[data-style="quest"] .chart .c-effort { fill: #b8860b; }
+:root[data-style="quest"] .spark polyline { stroke: #a52a2a; }
+:root[data-style="quest"] a { color: var(--accent); }

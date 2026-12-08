@@ -1,6 +1,6 @@
 import { state, save, exportJSON, exportCSV, importJSON, resetAll, backupFilename } from "../store.js";
-import { APP_VERSION, WHATS_NEW } from "../content.js";
-import { esc, download, today, daysBetween } from "../util.js";
+import { APP_VERSION, WHATS_NEW, STYLES } from "../content.js";
+import { esc, download, today, daysBetween, applyTheme } from "../util.js";
 import { toast, modal } from "../ui.js";
 import { openWeeklyReview } from "./review.js";
 import { renderGmailSettings } from "./gmail-settings.js";
@@ -23,6 +23,14 @@ export function renderSettings(root) {
         </select></label>
       </form>
       <button class="btn" data-act="review">🪞 Do a weekly review now</button>
+    </section>
+
+    <section class="card">
+      <h2>Style</h2>
+      <div class="style-grid">${STYLES.map(x => `<button class="style-pick ${(s.style || "doodle") === x.id ? "on" : ""}" data-style="${x.id}">
+        <span class="swatch">${x.swatch.map(c => `<i style="background:${c}"></i>`).join("")}</span>
+        <b>${esc(x.name)}</b><span class="small muted">${esc(x.desc)}</span></button>`).join("")}</div>
+      <p class="muted small">Light or dark follows the Theme setting above.</p>
     </section>
 
     <section class="card">
@@ -53,7 +61,7 @@ export function renderSettings(root) {
     const { name, value } = e.target;
     s[name] = ["dailyGoal", "weeklyGoal", "ghostDays"].includes(name) ? Math.max(1, +value || 1) : value.trim();
     save(true);
-    if (name === "theme") document.documentElement.dataset.theme = value;
+    if (name === "theme") applyTheme(value);
     toast("Saved", { ms: 1000 });
   });
 
@@ -66,6 +74,14 @@ export function renderSettings(root) {
   });
 
   root.addEventListener("click", e => {
+    const pick = e.target.closest(".style-pick");
+    if (pick) {
+      s.style = pick.dataset.style;
+      document.documentElement.dataset.style = s.style;
+      save(true);
+      root.querySelectorAll(".style-pick").forEach(b => b.classList.toggle("on", b === pick));
+      return;
+    }
     const act = e.target.closest("[data-act]")?.dataset.act;
     if (act === "json") { download(backupFilename("json"), exportJSON()); toast("Backup downloaded 💾"); }
     else if (act === "csv") download(backupFilename("csv"), exportCSV(), "text/csv;charset=utf-8");

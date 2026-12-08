@@ -9,7 +9,7 @@ export function defaults() {
   return {
     schemaVersion: SCHEMA_VERSION,
     settings: {
-      name: DEFAULT_NAME, dailyGoal: 2, weeklyGoal: 10, ghostDays: 14, theme: "system",
+      name: DEFAULT_NAME, dailyGoal: 2, weeklyGoal: 10, ghostDays: 14, theme: "system", style: "doodle",
       lastBackupAt: null, lastWeeklyReviewAt: null,
       gmail: { clientId: "", lastSyncAt: null, rulesVersion: 0, scanFrom: DEFAULT_SCAN_FROM },
     },

@@ -3,8 +3,8 @@
 //  here. No other file needs to change.
 // =============================================================
 
-export const APP_VERSION = "1.3.1";
-export const WHATS_NEW = "New doodle look: pencil on paper, chalk on board in dark mode.";
+export const APP_VERSION = "1.4.0";
+export const WHATS_NEW = "Pick a style in Settings: Doodle, Ink & Mountains, Quest Scroll or Countryside. New app icon.";
 
 export const DEFAULT_NAME = "Tse Siong";
 // Gmail sync ignores emails before this date (editable in Settings).
@@ -66,6 +66,14 @@ export const STATUSES = [
 ];
 // Statuses that count as "got past Applied" for response rate.
 export const RESPONDED = ["Screening", "Interview", "Offer", "Rejected"];
+
+// Visual styles (each lives in themes/<id>.css). Swatches are for the picker.
+export const STYLES = [
+  { id: "doodle", name: "Doodle",           desc: "Pencil on paper",              swatch: ["#fdfbf4", "#ffe066", "#2d2a32"] },
+  { id: "ink",    name: "Ink & Mountains",  desc: "Ink wash, misty peaks",        swatch: ["#f3ede0", "#1f1f1f", "#b7312c"] },
+  { id: "quest",  name: "Quest Scroll",     desc: "Parchment, crimson and gold",  swatch: ["#efdcb1", "#8b1e1e", "#b8860b"] },
+  { id: "meadow", name: "Countryside",      desc: "Sky, rolling hills, calm",     swatch: ["#a8d8f0", "#5aa25a", "#f2a541"] },
+];
 
 export const SOURCES = ["LinkedIn", "MyCareersFuture", "JobStreet", "Referral", "Company site", "Indeed", "Recruiter", "Other"];
 

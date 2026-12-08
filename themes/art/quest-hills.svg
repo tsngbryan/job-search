@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice">
+  <path fill="#5b3a1e" opacity=".10" d="M0 150 C60 120 110 130 160 118 C210 106 250 130 300 122 C350 114 380 128 400 124 V200 H0Z"/>
+  <!-- castle -->
+  <g fill="#5b3a1e" opacity=".22">
+    <rect x="262" y="80" width="12" height="44"/><rect x="296" y="70" width="14" height="54"/><rect x="274" y="96" width="22" height="28"/>
+    <path d="M260 80 l8 -16 l8 16Z"/><path d="M294 70 l9 -20 l9 20Z"/>
+    <rect x="300" y="48" width="1.5" height="10"/><path d="M301.5 48 l10 3 l-10 3Z"/>
+    <path d="M276 96 h2 v-4 h4 v4 h4 v-4 h4 v4 h4 v-4 h2 v4"/>
+  </g>
+  <path fill="#5b3a1e" opacity=".18" d="M0 176 C50 158 100 160 150 166 C200 172 240 150 290 150 C340 150 370 166 400 160 V200 H0Z"/>
+  <!-- trees -->
+  <g fill="#5b3a1e" opacity=".28">
+    <path d="M40 170 l8 -24 l8 24Z"/><path d="M56 172 l7 -18 l7 18Z"/><path d="M120 168 l9 -26 l9 26Z"/>
+  </g>
+  <path fill="#5b3a1e" opacity=".26" d="M0 196 C70 184 130 186 200 190 C270 194 330 182 400 186 V200 H0Z"/>
+</svg>

@@ -25,6 +25,15 @@ export function relDays(s) {
   return `${n}d ago`;
 }
 
+// Resolve the Theme setting ("system" | "light" | "dark") to light or dark on <html data-theme>.
+const darkMQ = matchMedia("(prefers-color-scheme: dark)");
+let themeSetting = "system";
+export function applyTheme(setting = themeSetting) {
+  themeSetting = setting;
+  document.documentElement.dataset.theme = setting === "system" ? (darkMQ.matches ? "dark" : "light") : setting;
+}
+darkMQ.addEventListener?.("change", () => applyTheme());
+
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 export function esc(v) {

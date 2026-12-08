@@ -1,6 +1,7 @@
 // Bootstrap and hash router.
 import { state, onChange } from "./store.js";
 import { autoGhost } from "./gamify.js";
+import { applyTheme } from "./util.js";
 import { renderToday } from "./views/today.js";
 import { renderJobs } from "./views/jobs.js";
 import { renderJob } from "./views/job.js";
@@ -37,7 +38,10 @@ function render() {
   document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === tab));
 }
 
-document.documentElement.dataset.theme = state.settings.theme;
+applyTheme(state.settings.theme);
+document.documentElement.dataset.style = state.settings.style || "doodle";
+// Dev flag: ?style=ink previews a style without saving it.
+if (params.get("style")) document.documentElement.dataset.style = params.get("style");
 addEventListener("hashchange", render);
 onChange(render);
 

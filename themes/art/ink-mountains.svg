@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="1"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+    <mask id="fade"><rect width="400" height="220" fill="#fff"/><rect y="150" width="400" height="70" fill="url(#mist)" opacity=".0"/></mask>
+  </defs>
+  <circle cx="318" cy="52" r="18" fill="#b7312c" opacity=".55"/>
+  <!-- far peaks -->
+  <path fill="#1f1f1f" opacity=".10" d="M0 140 C30 120 45 70 70 60 C88 54 96 96 118 100 C140 104 150 40 182 30 C204 24 214 78 238 88 C262 98 270 58 296 66 C322 74 330 118 360 112 C380 108 392 96 400 92 V220 H0Z"/>
+  <!-- middle peaks -->
+  <path fill="#1f1f1f" opacity=".18" d="M0 170 C20 160 36 112 58 108 C78 104 84 140 104 144 C126 148 138 96 160 92 C184 88 190 140 212 150 C236 160 252 120 276 118 C300 116 310 150 334 156 C356 162 380 134 400 128 V220 H0Z"/>
+  <!-- mist band -->
+  <rect y="150" width="400" height="30" fill="#f3ede0" opacity=".55"/>
+  <!-- near hills -->
+  <path fill="#1f1f1f" opacity=".30" d="M0 200 C40 186 70 168 104 176 C136 184 150 200 186 196 C222 192 244 172 280 174 C316 176 340 196 400 188 V220 H0Z"/>
+  <!-- pine on a rock -->
+  <g fill="#1f1f1f" opacity=".45">
+    <path d="M52 186 L56 150 L60 186Z"/>
+    <path d="M40 166 C50 160 62 160 72 166 C62 164 50 164 40 166Z"/>
+    <path d="M44 156 C52 150 60 150 68 156 C60 154 52 154 44 156Z"/>
+    <path d="M48 146 C53 142 59 142 64 146 C59 145 53 145 48 146Z"/>
+  </g>
+  <!-- birds -->
+  <g fill="none" stroke="#1f1f1f" stroke-width="1.2" opacity=".35" stroke-linecap="round">
+    <path d="M240 50 q4 -4 8 0 q4 -4 8 0"/><path d="M262 40 q3 -3 6 0 q3 -3 6 0"/>
+  </g>
+</svg>

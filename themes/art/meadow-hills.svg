@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice">
+  <!-- clouds -->
+  <g fill="#fff" opacity=".9">
+    <ellipse cx="80" cy="50" rx="34" ry="12"/><ellipse cx="100" cy="42" rx="22" ry="14"/><ellipse cx="66" cy="44" rx="16" ry="10"/>
+    <ellipse cx="300" cy="30" rx="28" ry="9"/><ellipse cx="316" cy="24" rx="16" ry="10"/>
+  </g>
+  <!-- far hills -->
+  <path fill="#9ccc8f" d="M0 150 C50 120 100 118 150 132 C200 146 240 116 300 118 C350 120 380 136 400 132 V220 H0Z"/>
+  <!-- trees on far hill -->
+  <g fill="#6fae6a"><circle cx="230" cy="122" r="7"/><circle cx="242" cy="120" r="9"/><circle cx="254" cy="124" r="6"/><circle cx="90" cy="124" r="6"/></g>
+  <!-- little farmhouse -->
+  <g><rect x="318" y="118" width="20" height="14" fill="#f6efe0"/><path d="M314 120 l14 -10 l14 10Z" fill="#d9644a"/><rect x="325" y="124" width="5" height="8" fill="#8a5a3c"/></g>
+  <!-- middle hill -->
+  <path fill="#7bbf6a" d="M0 176 C60 150 120 152 180 164 C240 176 300 150 400 158 V220 H0Z"/>
+  <!-- rice terraces lines -->
+  <g fill="none" stroke="#a9d98f" stroke-width="2" opacity=".8">
+    <path d="M10 186 C80 170 150 172 220 182"/><path d="M30 198 C100 184 170 186 250 194"/>
+  </g>
+  <!-- near hill -->
+  <path fill="#5aa25a" d="M0 204 C80 188 160 192 240 198 C310 204 360 192 400 194 V220 H0Z"/>
+  <g fill="#fff6" ><circle cx="60" cy="206" r="2"/><circle cx="140" cy="202" r="2"/><circle cx="300" cy="206" r="2"/></g>
+</svg>

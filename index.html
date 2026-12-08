@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-style="doodle">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -13,8 +13,18 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Job Quest">
-  <link rel="preload" href="fonts/patrick-hand.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="themes/doodle.css">
+  <link rel="stylesheet" href="themes/ink.css">
+  <link rel="stylesheet" href="themes/quest.css">
+  <link rel="stylesheet" href="themes/meadow.css">
+  <script>
+    // Apply the saved style before first paint so the page doesn't flash.
+    try { const s = JSON.parse(localStorage.getItem("jobquest.v1"))?.settings;
+      if (s?.style) document.documentElement.dataset.style = s.style;
+      const t = s?.theme || "system";
+      document.documentElement.dataset.theme = t === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : t; } catch {}
+  </script>
 </head>
 <body>
   <main id="view"></main>
