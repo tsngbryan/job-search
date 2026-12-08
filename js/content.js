@@ -3,7 +3,7 @@
 //  here. No other file needs to change.
 // =============================================================
 
-export const APP_VERSION = "1.3.0";
+export const APP_VERSION = "1.3.1";
 export const WHATS_NEW = "New doodle look: pencil on paper, chalk on board in dark mode.";
 
 export const DEFAULT_NAME = "Tse Siong";

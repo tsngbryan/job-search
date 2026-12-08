@@ -44,7 +44,8 @@ export function renderSettings(root) {
       <button class="btn danger" data-act="reset">Reset all data</button>
     </section>
 
-    <p class="muted small center">Job Quest v${APP_VERSION} · ${esc(WHATS_NEW)}</p>`;
+    <p class="muted small center">Job Quest v${APP_VERSION} · ${esc(WHATS_NEW)}</p>
+    <p class="center"><button class="btn" data-act="update">↻ Check for updates</button></p>`;
 
   renderGmailSettings(root.querySelector("#gmail-settings"));
 
@@ -69,6 +70,7 @@ export function renderSettings(root) {
     if (act === "json") { download(backupFilename("json"), exportJSON()); toast("Backup downloaded 💾"); }
     else if (act === "csv") download(backupFilename("csv"), exportCSV(), "text/csv;charset=utf-8");
     else if (act === "review") openWeeklyReview();
+    else if (act === "update") forceUpdate();
     else if (act === "reset") modal(`<h2>Reset everything?</h2>
       <p>This deletes all applications, wins, XP and settings on this device. Export a backup first if you might want it back.</p>
       <form class="stack"><input name="confirm" placeholder='Type RESET to confirm' autocomplete="off">
@@ -79,4 +81,16 @@ export function renderSettings(root) {
         resetAll(); close(); location.hash = "#/today"; toast("Fresh start 🌱");
       }));
   });
+}
+
+// Drop the offline copy and reload from the server. Your data (localStorage) is untouched.
+async function forceUpdate() {
+  toast("Checking for updates…");
+  try {
+    const regs = await navigator.serviceWorker?.getRegistrations() || [];
+    await Promise.all(regs.map(r => r.unregister()));
+    const keys = await caches?.keys() || [];
+    await Promise.all(keys.map(k => caches.delete(k)));
+  } catch { /* ignore */ }
+  location.reload();
 }

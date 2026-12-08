@@ -58,5 +58,11 @@ start();
 
 // Offline support on the live site. On localhost, add ?sw to test it.
 if ("serviceWorker" in navigator && (location.protocol === "https:" || params.has("sw"))) {
-  navigator.serviceWorker.register("./sw.js");
+  navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(r => r.update());
+  // When a new version takes over, reload once so the new files are used.
+  let reloaded = false;
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (hadController && !reloaded) { reloaded = true; location.reload(); }
+  });
 }
