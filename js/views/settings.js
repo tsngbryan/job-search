@@ -1,0 +1,78 @@
+import { state, save, exportJSON, exportCSV, importJSON, resetAll, backupFilename } from "../store.js";
+import { APP_VERSION, WHATS_NEW } from "../content.js";
+import { esc, download } from "../util.js";
+import { toast, modal } from "../ui.js";
+import { openWeeklyReview } from "./review.js";
+import { renderGmailSettings } from "./gmail-settings.js";
+
+export function renderSettings(root) {
+  const s = state.settings;
+  root.innerHTML = `
+    <header class="page-head"><h1>Settings</h1></header>
+    <section class="card">
+      <h2>You</h2>
+      <form class="grid2 prefs" autocomplete="off">
+        <label class="full">Name<input name="name" value="${esc(s.name)}"></label>
+        <label>Daily goal<input name="dailyGoal" type="number" min="1" max="50" value="${s.dailyGoal}"></label>
+        <label>Weekly goal<input name="weeklyGoal" type="number" min="1" max="200" value="${s.weeklyGoal}"></label>
+        <label class="full">Theme<select name="theme">
+          ${["system", "light", "dark"].map(t => `<option ${s.theme === t ? "selected" : ""}>${t}</option>`).join("")}
+        </select></label>
+      </form>
+      <button class="btn" data-act="review">🪞 Do a weekly review now</button>
+    </section>
+
+    <section class="card">
+      <h2>Backup</h2>
+      <p class="muted small">Your data lives only in this browser on this device. Export a backup now and then.
+      ${s.lastBackupAt ? `Last backup: ${new Date(s.lastBackupAt).toLocaleDateString()}.` : "No backup yet."}</p>
+      <div class="stack">
+        <button class="btn primary" data-act="json">💾 Export backup (JSON)</button>
+        <button class="btn" data-act="csv">📊 Export applications (CSV)</button>
+        <label class="btn file">📂 Import backup<input type="file" accept="application/json,.json" hidden></label>
+      </div>
+    </section>
+
+    <section class="card" id="gmail-settings"></section>
+
+    <section class="card">
+      <h2>Danger zone</h2>
+      <button class="btn danger" data-act="reset">Reset all data</button>
+    </section>
+
+    <p class="muted small center">Job Quest v${APP_VERSION} · ${esc(WHATS_NEW)}</p>`;
+
+  renderGmailSettings(root.querySelector("#gmail-settings"));
+
+  root.querySelector(".prefs").addEventListener("change", e => {
+    const { name, value } = e.target;
+    s[name] = ["dailyGoal", "weeklyGoal"].includes(name) ? Math.max(1, +value || 1) : value.trim();
+    save(true);
+    if (name === "theme") document.documentElement.dataset.theme = value;
+    toast("Saved", { ms: 1000 });
+  });
+
+  root.querySelector('input[type="file"]').addEventListener("change", async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!confirm("Importing replaces all data on this device with the backup. Continue?")) return;
+    try { importJSON(await file.text()); toast("Backup restored ✨"); }
+    catch (err) { toast(`Import failed: ${err.message}`, { ms: 5000 }); }
+  });
+
+  root.addEventListener("click", e => {
+    const act = e.target.closest("[data-act]")?.dataset.act;
+    if (act === "json") { download(backupFilename("json"), exportJSON()); toast("Backup downloaded 💾"); }
+    else if (act === "csv") download(backupFilename("csv"), exportCSV(), "text/csv;charset=utf-8");
+    else if (act === "review") openWeeklyReview();
+    else if (act === "reset") modal(`<h2>Reset everything?</h2>
+      <p>This deletes all applications, wins, XP and settings on this device. Export a backup first if you might want it back.</p>
+      <form class="stack"><input name="confirm" placeholder='Type RESET to confirm' autocomplete="off">
+      <div class="row-end"><button type="button" class="btn" data-close>Cancel</button><button class="btn danger">Reset</button></div></form>`,
+      (m, close) => m.querySelector("form").addEventListener("submit", ev => {
+        ev.preventDefault();
+        if (ev.target.confirm.value !== "RESET") { toast("Type RESET in capitals to confirm"); return; }
+        resetAll(); close(); location.hash = "#/today"; toast("Fresh start 🌱");
+      }));
+  });
+}
