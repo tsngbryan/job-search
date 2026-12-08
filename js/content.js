@@ -3,8 +3,8 @@
 //  here. No other file needs to change.
 // =============================================================
 
-export const APP_VERSION = "1.2.0";
-export const WHATS_NEW = "Calmer Today page, a work log, mood reasons, a status dropdown and a tidier Wins page.";
+export const APP_VERSION = "1.3.0";
+export const WHATS_NEW = "New doodle look: pencil on paper, chalk on board in dark mode.";
 
 export const DEFAULT_NAME = "Tse Siong";
 // Gmail sync ignores emails before this date (editable in Settings).

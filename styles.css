@@ -292,3 +292,169 @@ summary { cursor: pointer; }
 .level-card { display: flex; gap: 14px; align-items: center; }
 .level-card .lvl { font-size: 2rem; font-weight: 800; background: var(--grad); color: #fff; border-radius: 16px; width: 64px; height: 64px; display: grid; place-items: center; flex: none; }
 .inbox-box { border: 1.5px solid var(--line); border-radius: 16px; padding: 12px; margin: 12px 0; }
+
+/* =============================================================
+   DOODLE THEME — pencil on paper (light) / chalk on board (dark).
+   Everything above sets layout; this layer sets the look.
+   ============================================================= */
+@font-face { font-family: "Patrick Hand"; src: url("fonts/patrick-hand.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Gochi Hand"; src: url("fonts/gochi-hand.woff2") format("woff2"); font-display: swap; }
+
+:root {
+  --ink: #2d2a32;                 /* pencil lines */
+  --paper: #fdfbf4;
+  --bg: var(--paper);
+  --bg2: none;
+  --card: #fffef9;
+  --text: var(--ink);
+  --muted: #6f6a73;
+  --line: #2d2a3233;
+  --accent: #e8590c;              /* orange marker */
+  --accent2: #f08c00;
+  --hi: #ffe066;                  /* yellow highlighter */
+  --hi2: #a5d8ff;                 /* blue highlighter */
+  --hi3: #ffc9de;                 /* pink highlighter */
+  --grad: var(--hi);
+  --soft: #fff3bf;
+  --shadow: 3px 4px 0 var(--ink);
+  --radius: 0;
+  --wobble: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  --wobble2: 15px 255px 15px 225px / 225px 15px 255px 15px;
+  --hatch: repeating-linear-gradient(-45deg, var(--accent) 0 3px, transparent 3px 6px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #f1efe6; --paper: #2b3a33; --bg: #2b3a33; --card: #31423a; --text: #f1efe6; --muted: #b9c4bd;
+    --line: #f1efe633; --soft: #3d4f45; --hi: #fff3a3; --accent: #ffb06b; --shadow: 3px 4px 0 #00000055;
+  }
+}
+:root[data-theme="dark"] {
+  --ink: #f1efe6; --paper: #2b3a33; --bg: #2b3a33; --card: #31423a; --text: #f1efe6; --muted: #b9c4bd;
+  --line: #f1efe633; --soft: #3d4f45; --hi: #fff3a3; --accent: #ffb06b; --shadow: 3px 4px 0 #00000055;
+}
+
+body {
+  font-family: "Patrick Hand", "Comic Sans MS", "Segoe Print", cursive;
+  font-size: 18px; letter-spacing: .2px;
+  /* faint notebook grid */
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-attachment: scroll;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body { background-image: none; } }
+:root[data-theme="dark"] body { background-image: none; }
+
+h1, h2, h3, .streak, .big-num, .lvl, .ring-num, .stat-row b, .kind blockquote {
+  font-family: "Gochi Hand", "Patrick Hand", cursive; font-weight: 400; letter-spacing: .5px;
+}
+h1 { font-size: 2.1rem; }
+h2 { font-size: 1.45rem; }
+/* highlighter swipe behind section titles */
+h2:not(.section-title)::after { content: none; }
+.page-head h1, .hero h1 {
+  display: inline; background: linear-gradient(transparent 55%, var(--hi) 55% 90%, transparent 90%); padding: 0 4px;
+}
+:root[data-theme="dark"] .page-head h1, :root[data-theme="dark"] .hero h1 { background: none; text-decoration: underline wavy var(--accent); text-underline-offset: 6px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .page-head h1, :root:not([data-theme="light"]) .hero h1 { background: none; text-decoration: underline wavy var(--accent); text-underline-offset: 6px; } }
+.hero, .page-head { margin-bottom: 10px; }
+
+/* sketchy boxes */
+.card, .modal, .badge, .btn, input, select, textarea, .banner, .soft, .toast, .inbox-box, .win, .level-card .lvl {
+  border: 2px solid var(--ink) !important;
+  border-radius: var(--wobble) !important;
+  box-shadow: var(--shadow);
+  backdrop-filter: none;
+}
+.card:nth-of-type(even), .badge:nth-child(even) { border-radius: var(--wobble2) !important; }
+.card { background: var(--card); }
+.card:nth-of-type(3n) { transform: rotate(-.35deg); }
+.card:nth-of-type(3n+1) { transform: rotate(.25deg); }
+.card.job:hover { transform: rotate(-.6deg) translateY(-1px); }
+input, select, textarea { box-shadow: none; background: var(--card); font-family: inherit; font-size: 1.05rem; }
+input:focus, select:focus, textarea:focus { background: var(--soft); }
+
+.btn { font-family: inherit; font-size: 1.1rem; background: var(--card); box-shadow: 2px 3px 0 var(--ink); }
+.btn.primary { background: var(--hi); color: #2d2a32; box-shadow: 2px 3px 0 var(--ink); }
+.btn:active { transform: translate(2px, 3px); box-shadow: none; }
+.btn.danger { color: #c92a2a; }
+
+.chip {
+  font-family: inherit; font-size: 1rem; background: var(--card);
+  border: 1.5px solid var(--ink); border-radius: var(--wobble2);
+}
+.chip.on { background: var(--hi); color: #2d2a32; border-color: var(--ink); }
+.chip.sm { font-size: .95rem; }
+.pill { border: 1.5px solid var(--ink); border-radius: var(--wobble); background: color-mix(in srgb, var(--c, var(--hi)) 35%, transparent); font-size: .9rem; }
+
+/* kind words: a sticky note */
+.kind {
+  background: var(--hi) !important; color: #2d2a32; transform: rotate(-1deg) !important;
+  box-shadow: 4px 6px 0 #2d2a3233, var(--shadow);
+}
+.kind::before { /* tape */
+  content: ""; position: absolute; top: -12px; left: 50%; width: 90px; height: 24px; transform: translateX(-50%) rotate(2deg);
+  background: #ffffffaa; border: 1px dashed #2d2a3255;
+}
+.kind blockquote { font-size: 1.6rem; }
+.kind button { background: transparent; color: #2d2a32; border: 1.5px solid #2d2a32; border-radius: var(--wobble2); font-family: inherit; font-size: 1rem; }
+
+/* progress: hatched pencil fill inside a drawn outline */
+.bar { background: transparent; border: 1.5px solid var(--ink); border-radius: var(--wobble2); height: 14px; }
+.bar span { background: var(--hatch); border-radius: 0; }
+.bar.xp span { background: repeating-linear-gradient(-45deg, #4dabf7 0 3px, transparent 3px 6px); }
+.ring-bg { stroke: var(--line); stroke-dasharray: 4 5; }
+.ring-fg { stroke: var(--accent); stroke-width: 10; }
+.ring circle { stroke-linecap: round; }
+
+/* calendar & heatmap: doodled squares */
+.cal-day, .hm-cell { border: 1.5px solid var(--ink); border-radius: var(--wobble2); background: transparent; }
+.cal-day.l1, .hm-cell.l1 { background: color-mix(in srgb, var(--hi) 70%, transparent); color: #2d2a32; }
+.cal-day.l2, .hm-cell.l2 { background: #ffa94d; color: #2d2a32; }
+.cal-day.l3, .hm-cell.l3 { background: var(--hatch), #ffa94d; color: #2d2a32; }
+.cal-day.l4, .hm-cell.l4 { background: #e8590c; color: #fff; }
+.cal-day.effort, .hm-cell.effort { background: repeating-linear-gradient(45deg, #b197fc66 0 3px, transparent 3px 7px); }
+.cal-day.future, .hm-cell.future { border-style: dashed; border-color: var(--line); }
+.cal-day.today, .hm-cell.today { outline: none; box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--accent); }
+.cal-day { font-size: .95rem; }
+
+/* tabs: a torn strip of paper */
+.tabs { background: var(--card); border-top: 2px solid var(--ink); backdrop-filter: none; }
+.tabs a { font-size: .95rem; }
+.tabs a.on { color: var(--text); }
+.tabs a.on span { filter: none; }
+.tabs a.on::after { content: ""; display: block; width: 70%; height: 6px; margin-top: 1px; background: var(--hi); border-radius: var(--wobble); }
+
+/* lists and dividers look ruled */
+.item, .nudge, .suggest, .work-list li, .win-list li, details, .timeline li { border-color: var(--line); }
+.timeline { border-left: 2px dashed var(--ink); }
+.timeline li::before { background: var(--card); border: 2px solid var(--ink); }
+
+/* badges: stickers */
+.badge { background: var(--card); box-shadow: 2px 3px 0 var(--ink); }
+.badge.on { background: color-mix(in srgb, var(--hi) 45%, var(--card)); transform: rotate(-1.5deg); }
+.badge.on:nth-child(even) { transform: rotate(1.5deg); background: color-mix(in srgb, var(--hi2) 45%, var(--card)); }
+.badge:not(.on) { border-style: dashed !important; box-shadow: none; }
+.level-card .lvl { background: var(--hi); color: #2d2a32; }
+
+/* charts in pencil */
+.chart .c-apps { fill: #ffa94d; stroke: var(--ink); stroke-width: 1.5; }
+.chart .c-effort { fill: #b197fc; stroke: var(--ink); stroke-width: 1.5; }
+.dot { border: 1.5px solid var(--ink); }
+.c-axis { stroke: var(--ink); stroke-width: 2; }
+.c-lbl, .c-val { font-family: "Patrick Hand", cursive; font-size: 11px; }
+.spark polyline { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 1 0; }
+
+.toast { background: var(--hi); color: #2d2a32; font-size: 1.05rem; }
+.toast button { color: #c92a2a; }
+.modal-wrap { background: #2d2a3266; }
+.modal { background: var(--paper); }
+.banner { background: var(--soft); }
+.mood.on { background: var(--hi); border: 2px solid var(--ink); border-radius: 50%; }
+.emoji.on { background: var(--hi); border-color: var(--ink); }
+a { color: var(--accent); text-decoration-style: wavy; }
+.link { font-family: inherit; font-size: 1.05rem; }
+
+@media (prefers-reduced-motion: reduce) { .card, .badge.on, .kind { transform: none !important; } }
