@@ -1,7 +1,7 @@
 // XP, levels, streaks, badges, goal bonuses — plus the actions that earn them.
 import { state, save } from "./store.js";
 import { XP, LEVELS, BADGES, COPY, EFFORT_TYPES } from "./content.js";
-import { today, addDays, weekStart, uid } from "./util.js";
+import { today, addDays, weekStart, uid, daysBetween } from "./util.js";
 import { toast, confetti } from "./ui.js";
 
 // ---------- counting helpers ----------
@@ -75,10 +75,11 @@ function autoWin(text, emoji) {
   state.wins.unshift({ id: uid(), date: today(), text, emoji, auto: true });
 }
 
-export function award(xp, label) {
+// quiet = no toast/confetti (used for bulk Gmail imports; a summary toast is shown instead).
+export function award(xp, label, quiet = false) {
   const before = levelInfo().level;
   state.progress.xp += xp;
-  toast(`+${xp} XP · ${label}`);
+  if (!quiet) toast(`+${xp} XP · ${label}`);
   const after = levelInfo();
   if (after.level > before) {
     autoWin(`Reached level ${after.level}: ${after.title}`, "⬆️");
@@ -86,17 +87,23 @@ export function award(xp, label) {
   }
 }
 
+// Goal bonuses for every day/week that met its goal, including back-dated ones from Gmail.
 function checkGoals() {
-  const t = today(), ws = weekStart(t), p = state.progress;
-  if (appsOn(t) >= state.settings.dailyGoal && !p.bonusDays.includes(t)) {
-    p.bonusDays.push(t);
-    award(XP.dailyGoal, "Daily goal met! 🎯");
-    confetti();
+  const t = today(), p = state.progress;
+  const days = [...new Set(applied().map(a => a.dateApplied))];
+  for (const d of days) {
+    if (appsOn(d) >= state.settings.dailyGoal && !p.bonusDays.includes(d)) {
+      p.bonusDays.push(d);
+      award(XP.dailyGoal, "Daily goal met! 🎯", d !== t);
+      if (d === t) confetti();
+    }
   }
-  if (appsInWeek(ws) >= state.settings.weeklyGoal && !p.bonusWeeks.includes(ws)) {
-    p.bonusWeeks.push(ws);
-    award(XP.weeklyGoal, "Weekly goal crushed! 🏆");
-    confetti(true);
+  for (const ws of new Set(days.map(weekStart))) {
+    if (appsInWeek(ws) >= state.settings.weeklyGoal && !p.bonusWeeks.includes(ws)) {
+      p.bonusWeeks.push(ws);
+      award(XP.weeklyGoal, "Weekly goal crushed! 🏆", ws !== weekStart(t));
+      if (ws === weekStart(t)) confetti(true);
+    }
   }
 }
 
@@ -112,51 +119,65 @@ export function checkBadges() {
   }
 }
 
-function finish() { checkGoals(); checkBadges(); save(); }
+// Recompute goals and badges, then save. Pass false to skip saving (batch work saves once at the end).
+export function finish(doSave = true) { checkGoals(); checkBadges(); if (doSave) save(); }
 
 // ---------- actions ----------
-export function addApplication(fields) {
+// opts: { quiet, date (YYYY-MM-DD of the event, e.g. the email's date), batch (don't save yet) }
+export function addApplication(fields, opts = {}) {
   const t = today();
   const app = {
     id: uid(), company: "", role: "", link: "", location: "", salaryRange: "", source: "",
     status: "Applied", excitement: 3, resumeVersion: "", jobDescription: "", notes: "",
-    nextFollowUp: "", contacts: [], interviews: [], history: [], emailDomains: [],
+    nextFollowUp: "", contacts: [], interviews: [], history: [], emailDomains: [], gmailMsgIds: [],
     ...fields,
   };
-  if (app.status !== "Wishlist" && !app.dateApplied) app.dateApplied = t;
+  if (app.status !== "Wishlist" && !app.dateApplied) app.dateApplied = opts.date || t;
   if (app.status === "Wishlist") app.dateApplied = "";
-  app.history.push({ status: app.status, date: t, via: fields.via || "manual" });
+  app.history.push({ status: app.status, date: opts.date || app.dateApplied || t, via: fields.via || "manual" });
   delete app.via;
   state.applications.unshift(app);
   if (app.dateApplied) {
     const left = state.settings.dailyGoal - appsOn(t);
-    award(XP.application, left > 0 ? `${left} to go today!` : "Application sent!");
-    confetti();
+    award(XP.application, left > 0 && app.dateApplied === t ? `${left} to go today!` : "Application sent!", opts.quiet);
+    if (!opts.quiet) confetti();
   }
-  finish();
+  finish(!opts.batch);
   return app;
 }
 
 const STATUS_XP = { Screening: XP.screening, Interview: XP.interview, Offer: XP.offer, Rejected: XP.rejection };
 
-export function setStatus(app, status, via = "manual") {
+export function setStatus(app, status, via = "manual", opts = {}) {
   if (app.status === status) return;
+  const q = opts.quiet, date = opts.date || today();
   const first = !reached(app, status);
   app.status = status;
-  app.history.push({ status, date: today(), via });
+  app.history.push({ status, date, via });
   if (status !== "Wishlist" && !app.dateApplied) {
-    app.dateApplied = today();
-    award(XP.application, "Application sent!");
+    app.dateApplied = date;
+    award(XP.application, "Application sent!", q);
   }
   if (first && STATUS_XP[status]) {
-    if (status === "Rejected") award(XP.rejection, "Resilience");
-    else award(STATUS_XP[status], `${status}! Nice work`);
+    if (status === "Rejected") award(XP.rejection, "Resilience", q);
+    else award(STATUS_XP[status], `${status}! Nice work`, q);
   }
-  if (first && status === "Interview") { autoWin(`Got an interview at ${app.company}`, "🎤"); confetti(); }
+  if (first && status === "Interview") { autoWin(`Got an interview at ${app.company}`, "🎤"); if (!q) confetti(); }
   if (first && status === "Offer") { autoWin(`Got an offer from ${app.company}!`, "🏆"); confetti(true); }
-  if (status === "Screening" && first) confetti();
-  if (status === "Rejected") setTimeout(() => toast(COPY.rejection(app.company)), 400);
-  finish();
+  if (status === "Screening" && first && !q) confetti();
+  if (status === "Rejected" && !q) setTimeout(() => toast(COPY.rejection(app.company)), 400);
+  finish(!opts.batch);
+}
+
+// Applications with no news for `ghostDays` move to Ghosted by themselves.
+export const lastUpdate = a => a.history.at(-1)?.date || a.dateApplied || "";
+export function autoGhost() {
+  const days = state.settings.ghostDays || 14, t = today();
+  const stale = state.applications.filter(a => ["Applied", "Screening", "Interview"].includes(a.status)
+    && lastUpdate(a) && daysBetween(lastUpdate(a), t) >= days);
+  for (const a of stale) setStatus(a, "Ghosted", "auto", { quiet: true, batch: true, date: addDays(lastUpdate(a), days) });
+  if (stale.length) save();
+  return stale.length;
 }
 
 export function logEffort(type, note = "") {

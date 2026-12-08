@@ -1,5 +1,6 @@
 // Bootstrap and hash router.
 import { state, onChange } from "./store.js";
+import { autoGhost } from "./gamify.js";
 import { renderToday } from "./views/today.js";
 import { renderJobs } from "./views/jobs.js";
 import { renderJob, renderQuestions } from "./views/job.js";
@@ -51,6 +52,7 @@ async function start() {
     runRuleTests(document.getElementById("view"));
     return;
   }
+  autoGhost(); // no news for N days → Ghosted
   render();
 }
 start();

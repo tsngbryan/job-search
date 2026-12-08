@@ -23,7 +23,7 @@ export async function renderInboxCard(el) {
   el.innerHTML = `<section class="card">
     <div class="row-between"><h2>📧 Inbox updates ${items.length ? `<span class="pill">${items.length}</span>` : ""}</h2>
       <button class="chip" data-gm="sync" ${gm.isSyncing() ? "disabled" : ""}>${gm.isSyncing() ? "Syncing…" : "↻ Sync Gmail"}</button></div>
-    <p class="muted small">Last checked ${sinceSync(g.lastSyncAt)}.</p>
+    <p class="muted small">Last checked ${sinceSync(g.lastSyncAt)}.${items.length ? " These emails couldn't be matched to an application:" : ""}</p>
     ${items.map(s => {
       const app = appName(s.applicationId);
       const rejected = s.suggestedStatus === "Rejected" && app;
@@ -42,7 +42,7 @@ export async function renderInboxCard(el) {
           ${!app ? `<button class="chip on" data-gm="add">＋ Add as new application</button>` : ""}
           <button class="chip" data-gm="dismiss">Dismiss</button>
         </div></div>`;
-    }).join("") || `<p class="muted small">No pending updates. Tap Sync after you get job emails.</p>`}
+    }).join("") || `<p class="muted small">All caught up. New applications and status changes from your emails are added automatically. Tap Sync after you apply.</p>`}
   </section>`;
 
   el.onclick = e => {

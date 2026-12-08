@@ -1,5 +1,5 @@
 // Load, save and migrate the app's data in localStorage; import and export.
-import { DEFAULT_NAME } from "./content.js";
+import { DEFAULT_NAME, DEFAULT_SCAN_FROM } from "./content.js";
 import { iso } from "./util.js";
 
 const KEY = "jobquest.v1";
@@ -9,9 +9,9 @@ export function defaults() {
   return {
     schemaVersion: SCHEMA_VERSION,
     settings: {
-      name: DEFAULT_NAME, dailyGoal: 2, weeklyGoal: 10, theme: "system",
+      name: DEFAULT_NAME, dailyGoal: 2, weeklyGoal: 10, ghostDays: 14, theme: "system",
       lastBackupAt: null, lastWeeklyReviewAt: null,
-      gmail: { clientId: "", lastSyncAt: null, autoApply: false },
+      gmail: { clientId: "", lastSyncAt: null, rulesVersion: 0, scanFrom: DEFAULT_SCAN_FROM },
     },
     applications: [],
     effort: [],
@@ -21,6 +21,7 @@ export function defaults() {
     progress: { xp: 0, badges: [], bestStreak: 0, bonusDays: [], bonusWeeks: [], level: 1 },
     gmailInbox: [],
     gmailSeenIds: [],
+    gmailLog: [],   // what the last sync saw: { date, from, subject, result }
   };
 }
 
@@ -32,11 +33,11 @@ export function migrate(data) {
   out.settings = { ...d.settings, ...(data.settings || {}) };
   out.settings.gmail = { ...d.settings.gmail, ...((data.settings || {}).gmail || {}) };
   out.progress = { ...d.progress, ...(data.progress || {}) };
-  for (const k of ["applications", "effort", "wins", "moods", "reviews", "gmailInbox", "gmailSeenIds"]) {
+  for (const k of ["applications", "effort", "wins", "moods", "reviews", "gmailInbox", "gmailSeenIds", "gmailLog"]) {
     if (!Array.isArray(out[k])) out[k] = [];
   }
   out.applications = out.applications.map(a => ({
-    contacts: [], interviews: [], history: [], emailDomains: [], ...a,
+    contacts: [], interviews: [], history: [], emailDomains: [], gmailMsgIds: [], ...a,
   }));
   // Future schema changes go here: if (out.schemaVersion < 2) { ... }
   out.schemaVersion = SCHEMA_VERSION;

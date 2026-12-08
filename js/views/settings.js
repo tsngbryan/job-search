@@ -15,6 +15,7 @@ export function renderSettings(root) {
         <label class="full">Name<input name="name" value="${esc(s.name)}"></label>
         <label>Daily goal<input name="dailyGoal" type="number" min="1" max="50" value="${s.dailyGoal}"></label>
         <label>Weekly goal<input name="weeklyGoal" type="number" min="1" max="200" value="${s.weeklyGoal}"></label>
+        <label class="full">Mark as ghosted after this many days with no news<input name="ghostDays" type="number" min="3" max="90" value="${s.ghostDays}"></label>
         <label class="full">Theme<select name="theme">
           ${["system", "light", "dark"].map(t => `<option ${s.theme === t ? "selected" : ""}>${t}</option>`).join("")}
         </select></label>
@@ -46,7 +47,7 @@ export function renderSettings(root) {
 
   root.querySelector(".prefs").addEventListener("change", e => {
     const { name, value } = e.target;
-    s[name] = ["dailyGoal", "weeklyGoal"].includes(name) ? Math.max(1, +value || 1) : value.trim();
+    s[name] = ["dailyGoal", "weeklyGoal", "ghostDays"].includes(name) ? Math.max(1, +value || 1) : value.trim();
     save(true);
     if (name === "theme") document.documentElement.dataset.theme = value;
     toast("Saved", { ms: 1000 });

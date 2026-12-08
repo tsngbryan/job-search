@@ -226,3 +226,24 @@ summary { cursor: pointer; }
 
 /* rules test page */
 .test-row { display: grid; grid-template-columns: 1.5em 1fr; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: .85rem; }
+
+/* activity heatmap */
+.heatmap { display: flex; flex-direction: column; gap: 4px; }
+.hm-months { display: grid; gap: 3px; margin-left: 30px; font-size: .7rem; color: var(--muted); }
+.hm-months span { white-space: nowrap; overflow: visible; }
+.hm-body { display: flex; gap: 4px; }
+.hm-days { display: grid; grid-template-rows: repeat(7, 1fr); gap: 3px; width: 26px; font-size: .62rem; color: var(--muted); }
+.hm-days span { line-height: 1; align-self: center; }
+.hm-grid { display: grid; grid-template-rows: repeat(7, 1fr); gap: 3px; flex: 1; }
+.hm-cell { display: block; aspect-ratio: 1; border-radius: 3px; background: var(--line); min-width: 8px; }
+.hm-cell.l1 { background: #fdba74; }
+.hm-cell.l2 { background: #fb923c; }
+.hm-cell.l3 { background: #f97316; }
+.hm-cell.l4 { background: #c2410c; }
+.hm-cell.effort { background: color-mix(in srgb, #a78bfa 45%, var(--line)); }
+.hm-cell.future { background: transparent; }
+.hm-cell.today { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hm-legend { display: inline-flex; gap: 3px; align-items: center; }
+.hm-legend .hm-cell { width: 10px; min-width: 10px; }
+.scanlog { max-height: 320px; overflow: auto; }
+.scanlog div { padding: 5px 0; border-top: 1px solid var(--line); font-size: .8rem; }

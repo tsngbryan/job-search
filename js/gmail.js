@@ -1,8 +1,9 @@
 // Gmail sync, fully in the browser. Read-only scope; emails never leave this device.
 import { state, save } from "./store.js";
-import { buildQuery, suggest, parseFrom, isCompanyDomain, baseDomain } from "./email-rules.js";
-import { setStatus } from "./gamify.js";
-import { toast } from "./ui.js";
+import { buildQuery, suggest, parseFrom, isCompanyDomain, baseDomain, RULES_VERSION } from "./email-rules.js";
+import { iso } from "./util.js";
+import { setStatus, addApplication, finish, autoGhost } from "./gamify.js";
+import { toast, confetti } from "./ui.js";
 
 const SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
 const API = "https://gmail.googleapis.com/gmail/v1/users/me";
@@ -66,22 +67,71 @@ function decode(s) {
 let syncing = false;
 export const isSyncing = () => syncing;
 
-export async function syncGmail() {
+// Pipeline order: an email only moves an application forward, except
+// Rejected/Offer (always apply) and anything reviving a Ghosted application.
+const RANK = { Wishlist: 0, Applied: 1, Screening: 2, Interview: 3, Offer: 4 };
+function shouldMove(app, status) {
+  if (app.status === status) return false;
+  if (status === "Rejected" || status === "Offer" || app.status === "Ghosted") return true;
+  if (["Rejected", "Withdrawn", "Offer"].includes(app.status)) return false;
+  return (RANK[status] ?? 0) > (RANK[app.status] ?? 0);
+}
+
+const emailDay = msg => iso(new Date(msg.date)); // local calendar day of the email
+
+// Apply one email: create the application, move its status, or queue it for review.
+function processMessage(msg) {
+  const s = suggest(state.applications, msg);
+  if (!s) return "ignored";
+  const app = state.applications.find(a => a.id === s.applicationId);
+  const day = emailDay(msg);
+  if (s.suggestedStatus === "Applied") {
+    if (app) {
+      app.gmailMsgIds.push(msg.msgId);
+      rememberDomain(app, msg.from);
+      if (app.status === "Wishlist") { setStatus(app, "Applied", "gmail", { quiet: true, batch: true, date: day }); return "updated"; }
+      return "already tracked";
+    }
+    addApplication({
+      company: s.guess.company || "Unknown company", role: s.guess.role || "", source: s.source,
+      emailDomains: domainsFor(msg.from), gmailMsgIds: [msg.msgId], via: "gmail",
+      notes: s.guess.company ? "" : `From email: ${msg.subject}`,
+    }, { quiet: true, batch: true, date: day });
+    return "created";
+  }
+  if (app) {
+    app.gmailMsgIds.push(msg.msgId);
+    rememberDomain(app, msg.from);
+    if (!shouldMove(app, s.suggestedStatus)) return "no change";
+    setStatus(app, s.suggestedStatus, "gmail", { quiet: true, batch: true, date: day });
+    return "updated";
+  }
+  // A status email we can't match to an application: ask the user.
+  state.gmailInbox.push(s);
+  return "needs review";
+}
+
+export async function syncGmail({ rescan = false } = {}) {
   if (syncing) return;
   syncing = true;
   save(); // re-render to show "Syncing…"
   try {
     await getToken();
     const g = state.settings.gmail;
-    const q = encodeURIComponent(buildQuery(g.lastSyncAt));
+    // New rules (or a manual re-scan): look at everything since the scan-from date again.
+    if (rescan || g.rulesVersion !== RULES_VERSION) {
+      g.lastSyncAt = null; state.gmailSeenIds = []; state.gmailInbox = [];
+    }
+    const q = encodeURIComponent(buildQuery(g.lastSyncAt, g.scanFrom));
     const seen = new Set(state.gmailSeenIds);
+    const used = new Set(state.applications.flatMap(a => a.gmailMsgIds || []));
     let ids = [], pageToken = "";
-    for (let page = 0; page < 3; page++) {
+    for (let page = 0; page < 5; page++) {
       const r = await api(`messages?q=${q}&maxResults=100${pageToken ? `&pageToken=${pageToken}` : ""}`);
       ids.push(...(r.messages || []).map(m => m.id));
       if (!(pageToken = r.nextPageToken)) break;
     }
-    ids = ids.filter(id => !seen.has(id));
+    ids = ids.filter(id => !seen.has(id) && !used.has(id));
 
     const msgs = [];
     for (let i = 0; i < ids.length; i += 10) {
@@ -94,22 +144,30 @@ export async function syncGmail() {
     }
     msgs.sort((a, b) => a.date.localeCompare(b.date)); // oldest first, so statuses move forward in order
 
-    let added = 0, auto = 0;
+    const counts = {};
+    const log = [];
     for (const msg of msgs) {
       state.gmailSeenIds.push(msg.msgId);
-      const s = suggest(state.applications, msg);
-      if (!s) continue;
-      const app = state.applications.find(a => a.id === s.applicationId);
-      if (app && app.status === s.suggestedStatus) continue; // nothing to change
-      if (g.autoApply && s.confidence === "high" && app) { applyToApp(app, s); auto++; continue; }
-      state.gmailInbox.push(s);
-      added++;
+      const result = processMessage(msg);
+      counts[result] = (counts[result] || 0) + 1;
+      log.push({ date: msg.date, from: msg.from, subject: msg.subject, result });
     }
+    finish(false);           // goal bonuses and badges for everything imported
+    const ghosted = autoGhost();
     state.gmailSeenIds = state.gmailSeenIds.slice(-5000);
+    state.gmailLog = log.reverse().slice(0, 300);
     g.lastSyncAt = new Date().toISOString();
-    toast(added || auto ? `📧 ${added} update${added === 1 ? "" : "s"} to review${auto ? `, ${auto} applied automatically` : ""}` : "📧 Inbox checked. Nothing new.");
+    g.rulesVersion = RULES_VERSION;
+
+    const parts = [];
+    if (counts.created) parts.push(`${counts.created} new application${counts.created === 1 ? "" : "s"}`);
+    if (counts.updated) parts.push(`${counts.updated} status update${counts.updated === 1 ? "" : "s"}`);
+    if (counts["needs review"]) parts.push(`${counts["needs review"]} to review`);
+    if (ghosted) parts.push(`${ghosted} marked ghosted`);
+    toast(parts.length ? `📧 ${parts.join(" · ")}` : `📧 Checked ${msgs.length} email${msgs.length === 1 ? "" : "s"}. Nothing new.`, { ms: 5000 });
+    if (counts.created || counts.updated) confetti();
   } catch (e) {
-    toast(e.message, { ms: 5000 });
+    toast(e.message, { ms: 6000 });
   } finally {
     syncing = false;
     save();
@@ -126,7 +184,9 @@ function rememberDomain(app, from) {
 
 function applyToApp(app, s) {
   rememberDomain(app, s.from);
-  if (app.status !== s.suggestedStatus) setStatus(app, s.suggestedStatus, "gmail");
+  (app.gmailMsgIds ||= []).push(s.msgId);
+  if (app.status !== s.suggestedStatus) setStatus(app, s.suggestedStatus, "gmail", { date: emailDay(s) });
+  else save();
 }
 
 const removeSuggestion = msgId => { state.gmailInbox = state.gmailInbox.filter(x => x.msgId !== msgId); };

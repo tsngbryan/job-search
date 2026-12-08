@@ -6,6 +6,7 @@ import { openAppForm } from "./forms.js";
 import { openWeeklyReview, reviewWeekDue } from "./review.js";
 import { renderInboxCard } from "./inbox.js";
 import { toast } from "../ui.js";
+import { heatmap } from "./heatmap.js";
 
 function ring(done, goal) {
   const pct = Math.min(1, goal ? done / goal : 0), r = 52, c = 2 * Math.PI * r;
@@ -25,9 +26,7 @@ function nudges() {
   const t = today();
   const due = state.applications.filter(a => a.nextFollowUp && a.nextFollowUp <= t
     && !["Offer", "Rejected", "Withdrawn", "Ghosted"].includes(a.status));
-  const stale = state.applications.filter(a => a.status === "Applied" && !due.includes(a)
-    && daysBetween(a.history.at(-1)?.date || a.dateApplied, t) >= 14);
-  return { due, stale };
+  return { due, stale: [] }; // stale applications are now ghosted automatically
 }
 
 export function renderToday(root) {
@@ -70,6 +69,11 @@ export function renderToday(root) {
         <span class="muted">${lv.xp} XP${lv.next ? ` · ${lv.next - lv.xp} to next level` : ""}</span>
       </div>
     </div>
+  </section>
+
+  <section class="card">
+    <div class="row-between"><h2>Activity</h2><a href="#/stats" class="small link">More →</a></div>
+    ${heatmap(12)}
   </section>
 
   <section class="card">

@@ -2,6 +2,7 @@ import { state } from "../store.js";
 import { STATUSES, RESPONDED, MOODS } from "../content.js";
 import { esc, today, addDays, weekStart, fmtDate } from "../util.js";
 import { applied, reached } from "../gamify.js";
+import { heatmap } from "./heatmap.js";
 
 const responded = a => RESPONDED.some(s => reached(a, s));
 const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
@@ -72,6 +73,8 @@ export function renderStats(root) {
       <div><b>${interviews}</b><span>interviews</span></div>
       <div><b>${offers}</b><span>offers</span></div>
     </div>
+
+    <section class="card"><h2>Activity · last 6 months</h2>${heatmap(26)}</section>
 
     <section class="card"><h2>Pipeline</h2>
       ${STATUSES.map(s => { const n = state.applications.filter(a => a.status === s.id).length;

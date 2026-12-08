@@ -3,10 +3,12 @@
 //  here. No other file needs to change.
 // =============================================================
 
-export const APP_VERSION = "1.0.1";
-export const WHATS_NEW = "Job Quest is live: tracking, streaks, badges, stats and Gmail sync.";
+export const APP_VERSION = "1.1.0";
+export const WHATS_NEW = "Gmail now adds applications and updates statuses by itself, plus an activity heatmap and auto-ghosting.";
 
 export const DEFAULT_NAME = "Tse Siong";
+// Gmail sync ignores emails before this date (editable in Settings).
+export const DEFAULT_SCAN_FROM = "2026-12-07";
 
 export const AFFIRMATIONS = [
   "Every application is a lottery ticket you actually bought.",
@@ -65,7 +67,7 @@ export const STATUSES = [
 // Statuses that count as "got past Applied" for response rate.
 export const RESPONDED = ["Screening", "Interview", "Offer", "Rejected"];
 
-export const SOURCES = ["LinkedIn", "Referral", "Company site", "Indeed", "Recruiter", "Other"];
+export const SOURCES = ["LinkedIn", "MyCareersFuture", "JobStreet", "Referral", "Company site", "Indeed", "Recruiter", "Other"];
 
 export const EFFORT_TYPES = [
   { id: "networking",     label: "Networking",     emoji: "🤝" },
