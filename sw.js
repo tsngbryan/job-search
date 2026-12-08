@@ -1,16 +1,22 @@
-// Offline cache. Bump CACHE_VERSION on every release so phones pick up the new files.
-const CACHE_VERSION = "jobquest-v1.3.0";
+// Offline support. Online: always fetch fresh files (and refresh the offline copy).
+// Offline: serve the saved copy. Bump CACHE_VERSION on every release.
+const CACHE_VERSION = "jobquest-v1.3.1";
 const ASSETS = [
   "./", "./index.html", "./styles.css", "./manifest.webmanifest",
-  "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./fonts/patrick-hand.woff2", "./fonts/gochi-hand.woff2",
+  "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png",
+  "./fonts/patrick-hand.woff2", "./fonts/gochi-hand.woff2",
   "./js/app.js", "./js/store.js", "./js/content.js", "./js/gamify.js", "./js/ui.js", "./js/util.js",
   "./js/demo.js", "./js/gmail.js", "./js/email-rules.js", "./js/rules-test.js",
   "./js/views/today.js", "./js/views/jobs.js", "./js/views/job.js", "./js/views/wins.js", "./js/views/stats.js",
-  "./js/views/settings.js", "./js/views/forms.js", "./js/views/review.js", "./js/views/inbox.js", "./js/views/gmail-settings.js", "./js/views/heatmap.js",
+  "./js/views/settings.js", "./js/views/forms.js", "./js/views/review.js", "./js/views/inbox.js",
+  "./js/views/gmail-settings.js", "./js/views/heatmap.js",
 ];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE_VERSION).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache: "reload" skips the browser's HTTP cache, so we never save stale copies.
+  e.waitUntil(caches.open(CACHE_VERSION)
+    .then(c => Promise.all(ASSETS.map(u => fetch(u, { cache: "reload" }).then(r => r.ok && c.put(u, r)).catch(() => {}))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
@@ -19,9 +25,16 @@ self.addEventListener("activate", e => {
     .then(() => self.clients.claim()));
 });
 
-// Cache-first for our own files; everything else (Google APIs) goes to the network.
+// Network first for our own files; fall back to the saved copy when offline.
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request)));
+  e.respondWith(
+    fetch(e.request, { cache: "no-cache" })
+      .then(res => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE_VERSION).then(c => c.put(e.request, copy)); }
+        return res;
+      })
+      .catch(() => caches.match(e.request, { ignoreSearch: true }).then(hit => hit || caches.match("./index.html")))
+  );
 });
