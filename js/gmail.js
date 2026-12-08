@@ -43,7 +43,16 @@ async function getToken() {
 async function api(path) {
   const res = await fetch(`${API}/${path}`, { headers: { Authorization: `Bearer ${token}` } });
   if (res.status === 401) { token = null; throw new Error("Google sign-in expired. Tap Sync again."); }
-  if (!res.ok) throw new Error(`Gmail API error ${res.status}`);
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    const reason = body.error?.errors?.[0]?.reason || body.error?.status || "";
+    const msg = body.error?.message || "";
+    if (/accessNotConfigured|SERVICE_DISABLED/i.test(reason + msg))
+      throw new Error("Gmail API isn't enabled in the Google Cloud project that owns this Client ID. Enable it, wait a few minutes, then sync again.");
+    if (/insufficient/i.test(reason + msg))
+      throw new Error("Gmail read access wasn't granted. Sync again and tick the Gmail permission box.");
+    throw new Error(`Gmail API error ${res.status}${msg ? `: ${msg}` : ""}`);
+  }
   return res.json();
 }
 

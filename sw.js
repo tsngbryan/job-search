@@ -1,5 +1,5 @@
 // Offline cache. Bump CACHE_VERSION on every release so phones pick up the new files.
-const CACHE_VERSION = "jobquest-v1.0.0";
+const CACHE_VERSION = "jobquest-v1.0.1";
 const ASSETS = [
   "./", "./index.html", "./styles.css", "./manifest.webmanifest",
   "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png",

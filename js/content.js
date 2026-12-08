@@ -3,7 +3,7 @@
 //  here. No other file needs to change.
 // =============================================================
 
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "1.0.1";
 export const WHATS_NEW = "Job Quest is live: tracking, streaks, badges, stats and Gmail sync.";
 
 export const DEFAULT_NAME = "Tse Siong";
