@@ -1,0 +1,3 @@
+# Never commit personal job-search data exports
+job-quest-*.json
+job-quest-*.csv
