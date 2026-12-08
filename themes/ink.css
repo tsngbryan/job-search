@@ -1,119 +1,148 @@
 /* =============================================================
-   INK & MOUNTAINS — ink wash on rice paper, vermilion seal accents.
+   INK & MOUNTAINS — minimal ink wash on rice paper.
+   No boxes: sections are separated by brush strokes. Ensō calendar,
+   brush-stroke progress, seal marks, character tab bar.
    Night: moonlit ink.
    ============================================================= */
-@font-face { font-family: "Ma Shan Zheng"; src: url("../fonts/ma-shan-zheng.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Shippori Mincho"; src: url("../fonts/shippori-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Shippori Mincho"; src: url("../fonts/shippori-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
 :root[data-style="ink"] {
   --ink: #1f1f1f;
-  --paper: #f3ede0;
+  --paper: #f4efe3;
   --bg: var(--paper);
-  --card: #faf6ecf0;
-  --text: #24211d;
-  --muted: #6b6459;
-  --line: #1f1f1f1f;
-  --accent: #b7312c;               /* vermilion seal */
-  --accent2: #8a6d3b;
-  --grad: #b7312c;
-  --soft: #efe4cf;
-  --shadow: 0 2px 0 #1f1f1f14, 0 10px 24px #4a3b2414;
-  --radius: 4px;
-  --wash: linear-gradient(90deg, #1f1f1fcc, #1f1f1f55);
-  --art-opacity: 1;
+  --card: transparent;
+  --text: #22201c;
+  --muted: #5e584e;
+  --line: #1f1f1f26;
+  --accent: #a92b26;              /* vermilion seal */
+  --accent2: #7a6545;
+  --grad: #a92b26;
+  --soft: #ebe2cf;
+  --shadow: none;
+  --radius: 0;
+  --art-opacity: .38;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root[data-style="ink"]:not([data-theme="light"]) {
-    --ink: #e9e2d0; --paper: #17191b; --bg: #17191b; --card: #202326ee; --text: #ece5d3; --muted: #a39d90;
-    --line: #e9e2d022; --soft: #2a2d30; --shadow: 0 10px 24px #0007; --wash: linear-gradient(90deg, #e9e2d0cc, #e9e2d044);
-    --art-opacity: .5; color-scheme: dark;
-  }
-}
 :root[data-style="ink"][data-theme="dark"] {
-  --ink: #e9e2d0; --paper: #17191b; --bg: #17191b; --card: #202326ee; --text: #ece5d3; --muted: #a39d90;
-  --line: #e9e2d022; --soft: #2a2d30; --shadow: 0 10px 24px #0007; --wash: linear-gradient(90deg, #e9e2d0cc, #e9e2d044);
-  --art-opacity: .5; color-scheme: dark;
+  --ink: #e8e1cf; --paper: #16181a; --bg: #16181a; --text: #ece5d3; --muted: #aaa396;
+  --line: #e8e1cf2e; --soft: #24272a; --accent: #d9534c; --art-opacity: .35; color-scheme: dark;
 }
 
 :root[data-style="ink"] body {
-  font-family: Georgia, "Noto Serif", "Songti SC", serif;
+  font-family: "Shippori Mincho", Georgia, "Songti SC", serif; font-weight: 500; font-size: 17px; line-height: 1.6;
   background: var(--paper);
-  /* faint paper fibres */
-  background-image: radial-gradient(#1f1f1f08 1px, transparent 1px), radial-gradient(#1f1f1f06 1px, transparent 1px);
-  background-size: 7px 7px, 11px 11px;
-  background-position: 0 0, 3px 5px;
+  background-image: radial-gradient(#1f1f1f07 1px, transparent 1px), radial-gradient(#1f1f1f05 1px, transparent 1px);
+  background-size: 7px 7px, 11px 11px; background-position: 0 0, 3px 5px;
 }
 :root[data-style="ink"] body::before {
-  content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 46vh; z-index: -1; pointer-events: none;
+  content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 34vh; z-index: -1; pointer-events: none;
   background: url("art/ink-mountains.svg") bottom center / cover no-repeat; opacity: var(--art-opacity);
 }
 :root[data-style="ink"][data-theme="dark"] body::before { filter: invert(1) hue-rotate(180deg); }
-@media (prefers-color-scheme: dark) { :root[data-style="ink"]:not([data-theme="light"]) body::before { filter: invert(1) hue-rotate(180deg); } }
+:root[data-style="ink"] #view { padding-left: 22px; padding-right: 22px; }
 
-:root[data-style="ink"] h1, :root[data-style="ink"] h2, :root[data-style="ink"] .streak, :root[data-style="ink"] .lvl,
-:root[data-style="ink"] .ring-num, :root[data-style="ink"] .stat-row b, :root[data-style="ink"] .kind blockquote, :root[data-style="ink"] .big-num {
-  font-family: "Ma Shan Zheng", "STKaiti", "KaiTi", cursive; font-weight: 400; letter-spacing: .5px;
+:root[data-style="ink"] h1, :root[data-style="ink"] h2, :root[data-style="ink"] h3, :root[data-style="ink"] .streak,
+:root[data-style="ink"] .lvl, :root[data-style="ink"] .ring-num, :root[data-style="ink"] .stat-row b, :root[data-style="ink"] .big-num {
+  font-family: "Shippori Mincho", Georgia, serif; font-weight: 700;
 }
-:root[data-style="ink"] h1 { font-size: 2.2rem; }
-:root[data-style="ink"] h2 { font-size: 1.5rem; display: flex; align-items: center; gap: 8px; }
-/* a small red seal before each section title */
+:root[data-style="ink"] h1 { font-size: 1.9rem; letter-spacing: .04em; }
+:root[data-style="ink"] h2 { font-size: 1.15rem; letter-spacing: .12em; display: flex; align-items: center; gap: 10px; }
+/* a red seal before each section title */
 :root[data-style="ink"] .card > h2::before, :root[data-style="ink"] .card > .row-between > h2::before {
-  content: ""; width: 10px; height: 10px; background: var(--accent); border-radius: 2px; flex: none; transform: rotate(4deg);
+  content: ""; width: 9px; height: 9px; background: var(--accent); flex: none; transform: rotate(6deg);
 }
 
+/* no boxes: open sections divided by a brush stroke */
 :root[data-style="ink"] .card {
-  background: var(--card); border: 0; border-left: 3px solid var(--ink); border-radius: 2px 6px 6px 2px;
-  box-shadow: var(--shadow); backdrop-filter: blur(2px);
+  background: transparent; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none;
+  padding: 22px 0 30px; margin: 0; position: relative;
 }
+:root[data-style="ink"] .card::after {
+  content: ""; position: absolute; left: 10%; right: 10%; bottom: 0; height: 7px; background: var(--ink); opacity: .55;
+  -webkit-mask: url("art/brush.svg") center / 100% 100% no-repeat; mask: url("art/brush.svg") center / 100% 100% no-repeat;
+}
+:root[data-style="ink"] .card.job { padding: 14px 0 18px; }
+:root[data-style="ink"] .card.job::after { left: 0; right: 40%; height: 4px; opacity: .3; }
+
 :root[data-style="ink"] input, :root[data-style="ink"] select, :root[data-style="ink"] textarea {
-  background: transparent; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; font-family: inherit;
+  background: transparent; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; font-family: inherit; font-size: 1rem;
 }
-:root[data-style="ink"] .btn { border: 1.5px solid var(--ink); border-radius: 2px; background: transparent; font-family: inherit; }
-:root[data-style="ink"] .btn.primary { background: var(--accent); color: #fff8ee; border-color: var(--accent); box-shadow: 0 3px 0 #7a1e1a; }
-:root[data-style="ink"] .chip { border: 1px solid var(--ink); border-radius: 2px; background: transparent; font-family: inherit; }
+:root[data-style="ink"] .btn { border: 1.5px solid var(--ink); border-radius: 0; background: transparent; font-family: inherit; letter-spacing: .08em; }
+:root[data-style="ink"] .btn.primary { background: var(--accent); color: #fff8ee; border-color: var(--accent); box-shadow: none; }
+:root[data-style="ink"] .chip { border: 1px solid var(--line); border-radius: 0; background: transparent; font-family: inherit; }
 :root[data-style="ink"] .chip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-:root[data-style="ink"] .pill { border-radius: 2px; border: 1px solid var(--ink); background: transparent; }
+:root[data-style="ink"] .pill { border-radius: 0; border: 1px solid var(--ink); background: transparent; }
 
 /* kind words: a hanging scroll */
 :root[data-style="ink"] .kind {
-  background: #fbf7ee; color: #24211d; border: 0; border-top: 10px solid #3b2a1a; border-bottom: 10px solid #3b2a1a;
-  border-radius: 3px; text-align: center; box-shadow: 0 12px 28px #3b2a1a33;
+  background: #fbf8f0; color: #22201c; border-top: 12px solid #3b2a1a; border-bottom: 12px solid #3b2a1a;
+  text-align: center; padding: 26px 22px; margin: 6px 8px 18px; box-shadow: 0 14px 30px #3b2a1a2e;
 }
-:root[data-style="ink"] .kind .kind-label { color: var(--accent); letter-spacing: .3em; }
-:root[data-style="ink"] .kind blockquote { font-size: 1.55rem; }
-:root[data-style="ink"] .kind button { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 2px; }
+:root[data-style="ink"] .kind::after { display: none; }
+:root[data-style="ink"] .kind-label { font-size: 0 !important; }
+:root[data-style="ink"] .kind-label::before { content: "今日一言 · today's words"; font-size: .8rem; color: var(--accent); letter-spacing: .25em; }
+:root[data-style="ink"] .kind blockquote { font-size: 1.3rem; line-height: 1.55; font-weight: 500; }
+:root[data-style="ink"] .kind button { background: transparent; color: var(--accent); border: 1px solid var(--accent); border-radius: 0; }
 
 /* brush-stroke progress */
-:root[data-style="ink"] .bar { background: var(--line); height: 8px; border-radius: 99px 20px 99px 30px; }
-:root[data-style="ink"] .bar span { background: var(--wash); border-radius: 99px 20px 99px 30px; }
-:root[data-style="ink"] .bar.xp span { background: linear-gradient(90deg, var(--accent), #b7312c66); }
-:root[data-style="ink"] .ring-fg { stroke: var(--ink); }
-:root[data-style="ink"] .ring-bg { stroke: var(--line); }
-
-/* calendar in ink tones */
-:root[data-style="ink"] .cal-day, :root[data-style="ink"] .hm-cell { background: transparent; border: 1px solid var(--line); border-radius: 3px; }
-:root[data-style="ink"] .cal-day.l1, :root[data-style="ink"] .hm-cell.l1 { background: #1f1f1f22; }
-:root[data-style="ink"] .cal-day.l2, :root[data-style="ink"] .hm-cell.l2 { background: #1f1f1f55; }
-:root[data-style="ink"] .cal-day.l3, :root[data-style="ink"] .hm-cell.l3 { background: #1f1f1f99; color: #fff; }
-:root[data-style="ink"] .cal-day.l4, :root[data-style="ink"] .hm-cell.l4 { background: #1f1f1f; color: #fff; }
-:root[data-style="ink"][data-theme="dark"] .cal-day.l1 { background: #e9e2d022; }
-:root[data-style="ink"] .cal-day.effort, :root[data-style="ink"] .hm-cell.effort { background: #b7312c22; }
-:root[data-style="ink"] .cal-day.today, :root[data-style="ink"] .hm-cell.today { outline: 2px solid var(--accent); }
-
-/* badges: earned ones carry a seal */
-:root[data-style="ink"] .badge { background: var(--card); border: 1px dashed var(--line); border-radius: 3px; }
-:root[data-style="ink"] .badge.on { border: 1px solid var(--ink); position: relative; }
-:root[data-style="ink"] .badge.on::after {
-  content: "印"; position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; font-size: 11px; line-height: 18px;
-  background: var(--accent); color: #fff; border-radius: 2px; font-family: "Ma Shan Zheng", serif;
+:root[data-style="ink"] .bar {
+  background: var(--line); height: 12px; border-radius: 0;
+  -webkit-mask: url("art/brush.svg") center / 100% 100% no-repeat; mask: url("art/brush.svg") center / 100% 100% no-repeat;
 }
-:root[data-style="ink"] .level-card .lvl { background: var(--accent); color: #fff; border-radius: 4px; font-family: "Ma Shan Zheng", serif; }
+:root[data-style="ink"] .bar span { background: var(--ink); border-radius: 0; }
+:root[data-style="ink"] .bar.xp span { background: var(--accent); }
 
-:root[data-style="ink"] .tabs { background: var(--card); border-top: 1px solid var(--ink); }
-:root[data-style="ink"] .tabs a.on { color: var(--accent); }
-:root[data-style="ink"] .toast { background: var(--ink); color: var(--paper); border-radius: 2px; }
-:root[data-style="ink"] .modal { background: var(--paper); border-top: 3px solid var(--ink); }
+/* ensō ring */
+:root[data-style="ink"] .ring-bg { stroke: transparent; }
+:root[data-style="ink"] .ring-fg { stroke: var(--ink); stroke-width: 13; opacity: .88; }
+:root[data-style="ink"] .goals .ring { filter: drop-shadow(0 0 .5px var(--ink)); }
+
+/* calendar: ensō circles, filled with ink as you apply */
+:root[data-style="ink"] .cal-grid { gap: 7px; }
+:root[data-style="ink"] .cal-day, :root[data-style="ink"] .hm-cell { background: transparent; border: 0; border-radius: 50%; position: relative; }
+:root[data-style="ink"] .cal-day::before, :root[data-style="ink"] .hm-cell::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--ink); border-left-color: transparent;
+  transform: rotate(-25deg); opacity: .6;
+}
+:root[data-style="ink"] .cal-day { font-size: .9rem; z-index: 0; }
+:root[data-style="ink"] .cal-day.l1, :root[data-style="ink"] .hm-cell.l1 { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+:root[data-style="ink"] .cal-day.l2, :root[data-style="ink"] .hm-cell.l2 { background: color-mix(in srgb, var(--ink) 32%, transparent); }
+:root[data-style="ink"] .cal-day.l3, :root[data-style="ink"] .hm-cell.l3 { background: color-mix(in srgb, var(--ink) 70%, transparent); color: var(--paper); }
+:root[data-style="ink"] .cal-day.l4, :root[data-style="ink"] .hm-cell.l4 { background: var(--ink); color: var(--paper); }
+:root[data-style="ink"] .cal-day.effort::before, :root[data-style="ink"] .hm-cell.effort::before { border-color: var(--accent); border-left-color: transparent; opacity: 1; }
+:root[data-style="ink"] .cal-day.future, :root[data-style="ink"] .hm-cell.future { opacity: .35; }
+:root[data-style="ink"] .cal-day.future::before { border-style: dotted; }
+:root[data-style="ink"] .cal-day.today, :root[data-style="ink"] .hm-cell.today { outline: none; box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); }
+:root[data-style="ink"] .hm-legend .hm-cell::before { display: none; }
+
+/* badges: unboxed; earned ones get a seal */
+:root[data-style="ink"] .badge { background: transparent; border: 0; border-radius: 0; box-shadow: none; filter: grayscale(1); opacity: .4; }
+:root[data-style="ink"] .badge.on { filter: none; opacity: 1; position: relative; }
+:root[data-style="ink"] .badge.on::after {
+  content: "印"; position: absolute; top: 4px; right: 10px; width: 20px; height: 20px; font-size: 12px; line-height: 20px;
+  background: var(--accent); color: #fff; transform: rotate(8deg);
+}
+:root[data-style="ink"] .level-card .lvl { background: var(--accent); color: #fff; border-radius: 0; transform: rotate(-3deg); }
+
+/* tab bar: characters instead of emoji */
+:root[data-style="ink"] .tabs { background: var(--paper); border-top: 1px solid var(--line); }
+:root[data-style="ink"] .tabs a span { display: none; }
+:root[data-style="ink"] .tabs a::before { font-size: 1.35rem; line-height: 1.3; font-weight: 700; color: var(--muted); }
+:root[data-style="ink"] .tabs a[data-tab="today"]::before { content: "今"; }
+:root[data-style="ink"] .tabs a[data-tab="jobs"]::before { content: "職"; }
+:root[data-style="ink"] .tabs a[data-tab="wins"]::before { content: "勝"; }
+:root[data-style="ink"] .tabs a[data-tab="stats"]::before { content: "數"; }
+:root[data-style="ink"] .tabs a[data-tab="settings"]::before { content: "設"; }
+:root[data-style="ink"] .tabs a.on, :root[data-style="ink"] .tabs a.on::before { color: var(--accent); }
+
+:root[data-style="ink"] .toast { background: var(--ink); color: var(--paper); border-radius: 0; }
+:root[data-style="ink"] .modal { background: var(--paper); border-radius: 0; border-top: 3px solid var(--ink); }
+:root[data-style="ink"] .modal .card::after { display: none; }
+:root[data-style="ink"] .banner, :root[data-style="ink"] .soft { background: transparent; border-left: 3px solid var(--accent); border-radius: 0; }
 :root[data-style="ink"] .chart .c-apps { fill: var(--ink); }
 :root[data-style="ink"] .chart .c-effort { fill: var(--accent); opacity: .7; }
 :root[data-style="ink"] .spark polyline { stroke: var(--ink); }
-:root[data-style="ink"] .mood.on { background: transparent; border-color: var(--accent); border-radius: 50%; }
+:root[data-style="ink"] .mood { filter: grayscale(1); }
+:root[data-style="ink"] .mood.on { filter: none; background: transparent; border-color: var(--accent); border-radius: 50%; }
+:root[data-style="ink"] .stat-row.card { padding: 18px 0; }

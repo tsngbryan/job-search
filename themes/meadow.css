@@ -12,22 +12,16 @@
   --bg: var(--sky-bottom);
   --card: #fffdf7e6;
   --text: #2f3e34;
-  --muted: #64776a;
+  --muted: #55685b;
   --line: #2f3e3418;
-  --accent: #4f9a57;              /* fresh green */
+  --accent: #3b7d44;              /* fresh green */
   --accent2: #f2a541;             /* sun */
-  --grad: linear-gradient(135deg, #6cbf6b, #3f8f4f);
+  --grad: linear-gradient(135deg, #357a43, #2c6e3a);
   --soft: #eef7e4;
   --shadow: 0 10px 26px #3c6b4a26;
   --radius: 24px;
   --art-opacity: 1;
   color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-style="meadow"]:not([data-theme="light"]) {
-    --sky-top: #0f1b33; --sky-bottom: #2b3d55; --bg: #1a2740; --card: #22324ce6; --text: #eef3ea; --muted: #a9b8c4;
-    --line: #eef3ea1f; --soft: #2a3b55; --accent: #8fd18f; --shadow: 0 10px 26px #0006; --art-opacity: .45; color-scheme: dark;
-  }
 }
 :root[data-style="meadow"][data-theme="dark"] {
   --sky-top: #0f1b33; --sky-bottom: #2b3d55; --bg: #1a2740; --card: #22324ce6; --text: #eef3ea; --muted: #a9b8c4;
@@ -43,13 +37,6 @@
   background-image: radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#fff9 1px, transparent 1.5px),
     linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 70%);
   background-size: 120px 140px, 70px 90px, auto; background-position: 10px 20px, 40px 60px, 0 0; background-attachment: fixed;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-style="meadow"]:not([data-theme="light"]) body {
-    background-image: radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#fff9 1px, transparent 1.5px),
-      linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 70%);
-    background-size: 120px 140px, 70px 90px, auto; background-position: 10px 20px, 40px 60px, 0 0; background-attachment: fixed;
-  }
 }
 :root[data-style="meadow"] body::before {
   content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 42vh; z-index: -1; pointer-events: none;
@@ -115,3 +102,56 @@
 :root[data-style="meadow"] .chart .c-effort { fill: #7cc4ea; }
 :root[data-style="meadow"] .spark polyline { stroke: var(--accent); }
 :root[data-style="meadow"] .mood.on { background: #fff3c4; border-color: var(--accent2); border-radius: 50%; }
+
+/* ---- what makes Countryside different ---- */
+/* drifting clouds across the sky */
+:root[data-style="meadow"] body::after {
+  content: ""; position: fixed; left: 0; right: 0; top: 0; height: 22vh; z-index: -1; pointer-events: none;
+  background: url("art/clouds.svg") 0 0 / 800px 160px repeat-x; opacity: .9; animation: drift 120s linear infinite;
+}
+:root[data-style="meadow"][data-theme="dark"] body::after { opacity: .12; }
+@keyframes drift { to { background-position: 800px 0; } }
+
+/* a floating, rounded tab dock above the hills */
+:root[data-style="meadow"] body { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+:root[data-style="meadow"] .tabs {
+  left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); border-radius: 999px; padding: 6px 6px;
+  max-width: 560px; margin: 0 auto;
+}
+:root[data-style="meadow"] .tabs a span { display: none; }
+:root[data-style="meadow"] .tabs a::before { font-size: 1.35rem; line-height: 1.3; }
+:root[data-style="meadow"] .tabs a[data-tab="today"]::before { content: "🏡"; }
+:root[data-style="meadow"] .tabs a[data-tab="jobs"]::before { content: "🌾"; }
+:root[data-style="meadow"] .tabs a[data-tab="wins"]::before { content: "🌻"; }
+:root[data-style="meadow"] .tabs a[data-tab="stats"]::before { content: "⛅"; }
+:root[data-style="meadow"] .tabs a[data-tab="settings"]::before { content: "🍃"; }
+:root[data-style="meadow"] .tabs a.on { background: #4f9a571f; border-radius: 999px; }
+:root[data-style="meadow"] #toasts { bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+/* the daily ring becomes a sun with rays */
+:root[data-style="meadow"] .goals .ring {
+  border-radius: 50%; padding: 8px;
+  background: repeating-conic-gradient(from 0deg, #f2a54166 0 5deg, transparent 5deg 15deg);
+}
+:root[data-style="meadow"] .ring-fg { stroke: #f2a541; }
+:root[data-style="meadow"] .ring-bg { stroke: #fff3c4; }
+:root[data-style="meadow"][data-theme="dark"] .ring-bg { stroke: #3a4a63; }
+
+/* round, bubbly calendar days */
+:root[data-style="meadow"] .cal-day { border-radius: 50%; }
+:root[data-style="meadow"] .cal-grid { gap: 7px; }
+
+/* round badge stickers */
+:root[data-style="meadow"] .badges { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+:root[data-style="meadow"] .badge { border-radius: 50%; aspect-ratio: 1; justify-content: center; padding: 8px; font-size: .78rem; }
+:root[data-style="meadow"] .badge .badge-emoji { font-size: 1.6rem; }
+:root[data-style="meadow"] .badge.on { box-shadow: 0 6px 16px #3c6b4a33, inset 0 0 0 3px #ffffff; }
+
+/* growing progress: a sprout at the tip */
+:root[data-style="meadow"] .bar { overflow: visible; position: relative; }
+:root[data-style="meadow"] .bar span { position: relative; }
+:root[data-style="meadow"] .bar span::after { content: "🌱"; position: absolute; right: -9px; top: -11px; font-size: 16px; }
+:root[data-style="meadow"] .bar.xp span::after { content: "🐦"; }
+
+:root[data-style="meadow"] .kind-label { font-size: 0 !important; }
+:root[data-style="meadow"] .kind-label::before { content: "☁️ a note from the sky"; font-size: .85rem; letter-spacing: .08em; }

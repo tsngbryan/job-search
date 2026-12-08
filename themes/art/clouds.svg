@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 160">
+  <g fill="#fff">
+    <g opacity=".85"><ellipse cx="90" cy="70" rx="60" ry="18"/><ellipse cx="120" cy="56" rx="36" ry="22"/><ellipse cx="70" cy="60" rx="26" ry="16"/></g>
+    <g opacity=".7"><ellipse cx="420" cy="40" rx="44" ry="13"/><ellipse cx="444" cy="30" rx="26" ry="15"/></g>
+    <g opacity=".8"><ellipse cx="660" cy="96" rx="54" ry="16"/><ellipse cx="690" cy="84" rx="30" ry="18"/><ellipse cx="640" cy="88" rx="22" ry="13"/></g>
+  </g>
+</svg>

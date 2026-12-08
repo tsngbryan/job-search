@@ -4,11 +4,11 @@
   --bg2: linear-gradient(160deg, #fff1e6 0%, #fdf2f8 50%, #eef2ff 100%);
   --card: #ffffffdd;
   --text: #2b2233;
-  --muted: #7a6f83;
+  --muted: #675c72;
   --line: #f0e4dc;
-  --accent: #f97362;
+  --accent: #c2410c;
   --accent2: #f59e0b;
-  --grad: linear-gradient(135deg, #fb7185, #f97316 60%, #f59e0b);
+  --grad: linear-gradient(135deg, #db2777, #c2410c 60%, #b45309);
   --ok: #16a34a;
   --soft: #fff4d6;
   --shadow: 0 6px 20px #e8b9a333;
