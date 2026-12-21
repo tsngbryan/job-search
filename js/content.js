@@ -3,7 +3,7 @@
 //  here. No other file needs to change.
 // =============================================================
 
-export const APP_VERSION = "1.8.0";
+export const APP_VERSION = "1.8.1";
 export const WHATS_NEW = "Answer studio: 13 interview questions with key points to tick, model answers and numbers to quote.";
 
 export const DEFAULT_NAME = "Tse Siong";

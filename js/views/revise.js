@@ -174,7 +174,7 @@ function stepHtml(s) {
     body = `<h2 class="rv-q">${it.q}</h2><p class="small muted">Tap one on the left, then its partner. ${s.err ? `Slips: ${s.err}` : ""}</p>
       <div class="rv-match"><div>${it.o.map((p, i) => `<button class="rv-tile${s.locked.includes(i) ? ` lock c${s.locked.indexOf(i) % 4}` : s.sel === i ? " sel" : ""}" data-ml="${i}"${s.locked.includes(i) || s.over ? " disabled" : ""}>${p[0]}</button>`).join("")}</div>
       <div>${s.right.map(i => `<button class="rv-tile${s.locked.includes(i) ? ` lock c${s.locked.indexOf(i) % 4}` : ""}" data-mr="${i}"${s.locked.includes(i) || s.over ? " disabled" : ""}>${it.o[i][1]}</button>`).join("")}</div></div>`;
-    if (s.over) body += feedback(s, it.y);
+    if (s.over) body += feedback(s, `${it.y}<ul class="rv-why">${it.o.map(p => `<li><b>${p[0]} ↔ ${p[1]}</b>${p[2] ? `<br><span class="small">${p[2]}</span>` : ""}</li>`).join("")}</ul>`);
   } else if (s.k === "say") {
     body = answerBody(STUDIO[it.a], s, true);
   }
