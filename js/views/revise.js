@@ -8,6 +8,7 @@ import { XP } from "../content.js";
 import { today, addDays, daysBetween, fmtDate, parse } from "../util.js";
 import { award, finish as finishGamify } from "../gamify.js";
 import { toast, confetti } from "../ui.js";
+import { storyPane, storyClick, storyActive, storyUnfinished, afterStoryRender } from "./story.js";
 
 const INT = [1, 2, 4, 7, 12, 20];            // days until next review, by box
 const TRIP = ["2026-12-27", "2027-01-12"];   // holiday days shown as stops
@@ -380,18 +381,20 @@ function progPane() {
 }
 
 // ---------- render ----------
-const PANES = [["today", "🚆 Today's round"], ["ref", "📌 Cheat sheet"], ["drill", "⚡ Drills"], ["prog", "📈 Progress"]];
+const PANES = [["story", "📖 Story"], ["today", "🚆 Today's round"], ["ref", "📌 Cheat sheet"], ["drill", "⚡ Drills"], ["prog", "📈 Progress"]];
 
 function draw() { if (ui.root?.isConnected) renderRevise(ui.root); }
 
 export function renderRevise(root) {
   ui.root = root;
-  const body = { today: todayPane, ref: refPane, drill: drillPane, prog: progPane }[ui.pane]();
-  const playing = ui.pane === "today" ? !!ui.R : ui.pane === "drill" && ((ui.L && !ui.L.over) || !!ui.A);
+  if (!ui.init) { ui.init = 1; if (storyUnfinished()) ui.pane = "story"; }
+  const body = { story: storyPane, today: todayPane, ref: refPane, drill: drillPane, prog: progPane }[ui.pane]();
+  const playing = ui.pane === "story" ? storyActive() : ui.pane === "today" ? !!ui.R : ui.pane === "drill" && ((ui.L && !ui.L.over) || !!ui.A);
   root.innerHTML = `${playing ? `<div class="rv-mini"><b>🚆 Holiday line</b><span class="small muted">${Math.max(0, daysBetween(today(), IV))} days to go · 🔥 ${streak()}</span></div>` : line()}
     <div class="chips scroll rv-tabs" role="tablist">${PANES.map(([k, l]) => `<button class="chip big${ui.pane === k ? " on" : ""}" data-pane="${k}" role="tab" aria-selected="${ui.pane === k}">${l}</button>`).join("")}</div>
     <div class="rv-pane">${body}</div>`;
 
+  if (ui.pane === "story") afterStoryRender();
   if (ui.flash) { root.querySelector(ui.flash)?.classList.add("shake"); ui.flash = null; }
   if (ui.scrollTo) { const el = root.querySelector(ui.scrollTo); ui.scrollTo = null; if (el) requestAnimationFrame(() => el.scrollIntoView({ block: "start" })); }
 
@@ -402,12 +405,17 @@ export function renderRevise(root) {
   });
   if (root.dataset.wired) return;
   root.dataset.wired = "1";
+  root.addEventListener("story-redraw", draw);
 
   root.addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b || b.disabled) return;
     const d = b.dataset;
     if (d.pane) { if (ui.L && !ui.L.over && d.pane !== "drill") { ui.L = null; clearInterval(ui.lt); } if (d.pane === "drill") ui.A = null; ui.pane = d.pane; return draw(); }
+    if (ui.pane === "story") {
+      const r = storyClick(d, b, root);
+      if (r) { if (d.ftick === undefined && d.act !== "st-listen") ui.scrollTo = ".rv-tabs"; return r === "save" ? save() : draw(); }
+    }
     if (d.topic) { ui.pane = "ref"; ui.q = ""; ui.open = d.topic; ui.scrollTo = `#rf-${d.topic}`; return draw(); }
     if (d.open) { ui.open = ui.open === d.open ? "" : d.open; return draw(); }
     if (d.practice) { practise(d.practice); ui.scrollTo = ".rv-tabs"; return draw(); }
@@ -465,7 +473,7 @@ export function renderRevise(root) {
         if (ui.pt) { clearInterval(ui.pt); ui.pt = null; b.textContent = "Start"; return; }
         ui.t0 = Date.now(); ui.pt = setInterval(pitchTick, 250); pitchTick(); b.textContent = "Stop"; return;
       case "reset":
-        if (d.armed) { state.revise = { c: {}, days: {}, sc: {}, tv: {}, said: 0, best: 0, as: {} }; ui.R = null; ui.done = null; save(); toast("Fresh start. The line is clear."); }
+        if (d.armed) { state.revise = { c: {}, days: {}, sc: {}, tv: {}, said: 0, best: 0, as: {}, st: S().st }; ui.R = null; ui.done = null; save(); toast("Fresh start. The line is clear."); }
         else { d.armed = 1; b.textContent = "Tap again to wipe revision progress"; }
     }
   });

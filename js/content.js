@@ -3,8 +3,8 @@
 //  here. No other file needs to change.
 // =============================================================
 
-export const APP_VERSION = "1.8.1";
-export const WHATS_NEW = "Answer studio: 13 interview questions with key points to tick, model answers and numbers to quote.";
+export const APP_VERSION = "1.9.0";
+export const WHATS_NEW = "Story mode: the rest of the playbook in 12 short episodes, with insight cards, chapter bosses and choose-your-path NETS cases.";
 
 export const DEFAULT_NAME = "Tse Siong";
 // Gmail sync ignores emails before this date (editable in Settings).

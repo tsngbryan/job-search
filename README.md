@@ -12,6 +12,8 @@ A fun, accountable job-search tracker that runs in your browser. It has daily an
 ## Revise tab (Holiday line)
 A daily 5-minute revision game for interview prep. Each round starts with one bite-sized refresher, then mixes quick picks, fact or myth, put in order, match the pairs and one scenario, with a combo streak, stars and XP. Missed questions come back sooner (spaced repetition), and must-know topics for the target role come first. The Drills tab has an Answer studio: interview questions where you answer out loud, tick the key points you covered, then compare with a model answer and the numbers to quote. "Bridge the gap" questions cover scope you haven't owned yet: they bridge from real adjacent work and never claim experience you don't have. It also has a prioritised cheat sheet (top 5 lines, then must know, good to know and bonus), a 60-second lightning round, a pitch timer and a progress view. Each round lights a stop on the holiday line. Works offline like the rest of the app. Edit questions and notes in `js/revise-content.js`; keep the ids, since progress is saved against them.
 
+**Story mode** (the 📖 Story pane, shown first until it's finished) turns the rest of the playbook into 12 four-minute episodes on a path: short screens with a visual and a "NETS lens" note, an "Explain it to a friend" prompt with a 60-second timer, a one-tap check, and an insight card to collect. It remembers the screen you stopped on, so "Today's 10 min" picks up where you left off. Each chapter ends with a 5-question boss (4 to win), and three choose-your-path cases play out different outcomes with a debrief. Read aloud uses the phone's built-in voice. Edit it in `js/story-content.js`.
+
 ## Your data
 - Everything is saved **only in this browser on this device** (localStorage). Nothing goes into this repo or onto a server.
 - **Back up regularly:** Settings → *Export backup (JSON)*. The Today tab reminds you after 7 days.
@@ -43,6 +45,7 @@ No build step. Edit a file, commit, push, and the site updates in a minute or tw
 | Affirmations, badges, levels, XP values, statuses, effort types, wording | `js/content.js` |
 | How emails are classified and matched | `js/email-rules.js` |
 | Revision cards, refreshers, scenarios, pitch beats | `js/revise-content.js` |
+| Story mode episodes, insight cards, choose-your-path cases | `js/story-content.js` |
 | Colours and look | the variables at the top of `styles.css` |
 
 After changing files, bump `CACHE_VERSION` in `sw.js` so installed phones pick up the new version.
