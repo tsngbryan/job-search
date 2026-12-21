@@ -22,7 +22,7 @@ export function defaults() {
     gmailInbox: [],
     gmailSeenIds: [],
     gmailLog: [],   // what the last sync saw: { date, from, subject, result }
-    revise: { c: {}, days: {}, sc: {}, tv: {}, said: 0 }, // Revise tab: cards, rounds by day, scenarios, refreshers seen
+    revise: { c: {}, days: {}, sc: {}, tv: {}, said: 0, best: 0 }, // Revise tab: cards, rounds by day, scenarios, refreshers seen
   };
 }
 

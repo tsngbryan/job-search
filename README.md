@@ -10,7 +10,7 @@ A fun, accountable job-search tracker that runs in your browser. It has daily an
 3. It opens full-screen and works offline.
 
 ## Revise tab (Holiday line)
-A daily 5-minute revision round for interview prep: one refresher note, a short stack of spaced-repetition flashcards (weak spots first, missed cards come back sooner) and one interview scenario. Each round lights a stop on the holiday line (27 Dec to 12 Jan) and earns XP. It also has searchable refreshers, a 60-second pitch timer and a progress view. Works offline like the rest of the app. Edit the cards and notes in `js/revise-content.js`; keep the ids, since progress is saved against them.
+A daily 5-minute revision game for interview prep. Each round starts with one bite-sized refresher, then mixes quick picks, fact or myth, put in order, match the pairs and one scenario, with a combo streak, stars and XP. Missed questions come back sooner (spaced repetition), and must-know topics for the target role come first. It also has a prioritised cheat sheet (top 5 lines, then must know, good to know and bonus), a 60-second lightning round, a pitch timer and a progress view. Each round lights a stop on the holiday line. Works offline like the rest of the app. Edit questions and notes in `js/revise-content.js`; keep the ids, since progress is saved against them.
 
 ## Your data
 - Everything is saved **only in this browser on this device** (localStorage). Nothing goes into this repo or onto a server.
