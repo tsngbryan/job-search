@@ -13,6 +13,8 @@ const EP = Object.fromEntries(D.episodes.map(e => [e.id, e]));
 const CH = Object.fromEntries(D.chapters.map(c => [c.id, c]));
 const CASE = Object.fromEntries(D.cases.map(c => [c.id, c]));
 const ORDER = D.episodes.map(e => e.id);
+const N = ORDER.length;
+const SEASON = id => CH[EP[id].ch].s;
 const XP_EP = 10, XP_BOSS = 20, XP_CASE = 10;
 const RANK = { bad: 0, ok: 1, great: 2 };
 const canSpeak = "speechSynthesis" in window;
@@ -31,10 +33,12 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const strip = h => String(h).replace(/<[^>]+>/g, "");
 const doneCount = () => ORDER.filter(id => st().done[id]).length;
 const nextEp = () => ORDER.find(id => !st().done[id]);
-const unlocked = id => st().done[id] || id === nextEp();
+// Episodes unlock one after another within each season; the two seasons run independently.
+const unlocked = id => st().done[id] || id === ORDER.find(x => !st().done[x] && SEASON(x) === SEASON(id));
 const chDone = ch => D.episodes.filter(e => e.ch === ch).every(e => st().done[e.id]);
 export const storyActive = () => !!(ui.P || ui.B || ui.K);
-export const storyUnfinished = () => doneCount() < ORDER.length;
+// Story opens first while an episode is due (new chapters, or today's holiday review).
+export const storyUnfinished = () => ORDER.some(id => !st().done[id] && (SEASON(id) === "new" || EP[id].due <= today()));
 
 // ---------- visuals ----------
 function visual(x) {
@@ -61,13 +65,16 @@ function mapHtml() {
   const s = st(), t = today(), n = doneCount(), next = nextEp();
   const cur = s.cur && EP[s.cur.ep] && !s.done[s.cur.ep] ? s.cur : null;
   const todays = D.episodes.filter(e => !s.done[e.id] && e.due <= t);
-  const plan = !next ? "All 12 episodes done. 🎉 Replay any, or try a case below."
-    : todays.length ? `On plan: ${Math.min(3, todays.length)} episode${todays.length === 1 ? "" : "s"} today, about ${Math.min(3, todays.length) * 4} min.${todays.length > 3 ? ` ${todays.length - 3} more are waiting from earlier days; no stress, just keep going.` : ""} Aim: all 12 by Thu 24 Dec.`
+  const newLeft = ORDER.some(id => !s.done[id] && SEASON(id) === "new");
+  const k = Math.min(3, todays.length);
+  const plan = !next ? `All ${N} episodes done. 🎉 Replay any, or try a case below.`
+    : todays.length ? `On plan: ${k} episode${k === 1 ? "" : "s"} today, about ${k * 4} min.${todays.length > 3 ? ` ${todays.length - 3} more are waiting from earlier days; no stress, just keep going.` : ""} ${newLeft ? (t <= "2026-12-24" ? "Aim: chapters 4 to 7 by Thu 24 Dec." : "Finish chapters 4 to 7 first, then the holiday review.") : "Holiday review: one a day keeps it fresh."}`
+    : SEASON(next) === "rev" ? `New chapters done. 🎉 Holiday review starts Sun 27 Dec, one episode a day. Start early if you like.`
     : `You're ahead of plan. Next up: ${EP[next].t}.`;
   const go = cur ? `▶ Continue: ${EP[cur.ep].t} (${cur.i + 1}/${EP[cur.ep].screens.length})` : next ? "▶ Today's 10 min" : "▶ Replay episode 1";
   const bosses = D.chapters.filter(c => s.boss[c.id] >= 4).length;
   const node = e => {
-    const done = s.done[e.id], open = unlocked(e.id), isNext = e.id === next;
+    const done = s.done[e.id], open = unlocked(e.id), isNext = open && !done;
     return `<button class="sm-node${done ? " done" : ""}${isNext ? " next" : ""}" data-ep="${e.id}"${open ? "" : " disabled"}>
       <b class="sm-dot">${done ? "✓" : open ? e.e : "🔒"}</b>
       <span class="grow"><b>${e.t}</b><span class="small muted">${done ? `Done ${fmtDate(done)}` : `≈4 min · plan: ${fmtDate(e.due)}`}</span></span></button>`;
@@ -79,19 +86,20 @@ function mapHtml() {
       <span class="grow"><b>Chapter ${c.n} boss</b><span class="small muted">${sc !== undefined ? `Best ${sc}/5${sc >= 4 ? " · defeated" : " · 4 to win"}` : ready ? "5 questions · 4 to win" : "Finish the chapter to unlock"}</span></span></button>`;
   };
   return `<section class="card sm-hero">
-      <div class="row-between"><div><h2 class="rv-h">📖 Story mode</h2><span class="small muted">Playbook chapters 4 to 7 in 12 short episodes</span></div>
-        <div class="sm-count"><b>${n}/12</b><span class="small muted">episodes</span></div></div>
-      <div class="bar"><span style="width:${(n / 12) * 100}%"></span></div>
+      <div class="row-between"><div><h2 class="rv-h">📖 Story mode</h2><span class="small muted">The playbook in ${N} short episodes</span></div>
+        <div class="sm-count"><b>${n}/${N}</b><span class="small muted">episodes</span></div></div>
+      <div class="bar"><span style="width:${(n / N) * 100}%"></span></div>
       <p class="small">${plan}</p>
       <button class="btn primary big" data-act="st-go">${go}</button>
-      <div class="row small muted"><span>🃏 ${n}/12 cards</span><span>· 👹 ${bosses}/4 bosses</span><span>· 🧭 ${Object.keys(s.cases).length}/3 cases</span>
+      <div class="row small muted"><span>🃏 ${n}/${N} cards</span><span>· 👹 ${bosses}/${D.chapters.length} bosses</span><span>· 🧭 ${Object.keys(s.cases).length}/3 cases</span>
         ${canSpeak ? `<button class="chip sm-listen${s.listen ? " on" : ""}" data-act="st-listen" aria-pressed="${s.listen}">🔊 Read aloud ${s.listen ? "on" : "off"}</button>` : ""}</div>
     </section>
-    ${D.chapters.map(c => `<h3 class="rv-sub">${c.e} Chapter ${c.n} · ${c.t}</h3><div class="sm-path">${D.episodes.filter(e => e.ch === c.id).map(node).join("")}${boss(c)}</div>`).join("")}
+    ${D.seasons.map(se => `<div class="sm-season"><h2 class="rv-h">${se.t}</h2><span class="small muted">${se.sub}</span></div>
+      ${D.chapters.filter(c => c.s === se.id).map(c => `<h3 class="rv-sub">${c.e} Chapter ${c.n} · ${c.t}</h3><div class="sm-path">${D.episodes.filter(e => e.ch === c.id).map(node).join("")}${boss(c)}</div>`).join("")}`).join("")}
     <h3 class="rv-sub">🧭 Choose your path: NETS cases</h3>
     <p class="small muted">Make the calls and see where they lead. Practice scenarios; the numbers are made up.</p>
     <div class="sm-cases">${D.cases.map(k => { const g = s.cases[k.id]; return `<button class="sm-case" data-case="${k.id}"><b class="e">${k.e}</b><b>${k.t}</b><span class="small muted">${g ? { great: "🌟 Best outcome", ok: "👍 Decent outcome", bad: "🔁 Try another path" }[g] : "Not played"}</span></button>`; }).join("")}</div>
-    <h3 class="rv-sub">🃏 Insight deck <span class="small muted">${n}/12</span></h3>
+    <h3 class="rv-sub">🃏 Insight deck <span class="small muted">${n}/${N}</span></h3>
     <div class="sm-deck">${D.episodes.map(e => s.done[e.id]
       ? `<div class="sm-card"><b class="e">${e.card[0]}</b><b>${e.card[1]}</b><span>${e.card[2]}</span></div>`
       : `<div class="sm-card locked"><b class="e">❓</b><span>Finish “${e.t}”</span></div>`).join("")}</div>`;
@@ -115,6 +123,7 @@ function playerHtml() {
     return `${head}<section class="card sm-screen">
       ${P.i === 0 ? `<p class="sm-hook">🎯 <b>Why this matters for NETS:</b> ${e.hook}</p>` : ""}
       <h2 class="rv-q">${sc.h}</h2>${visual(sc.x)}<p>${sc.s}</p>
+      ${sc.ws ? `<div class="sm-lens sm-ws"><b>🎯 Your weak spot</b><span>${sc.ws}</span></div>` : ""}
       ${sc.lens ? `<div class="sm-lens"><b>🦉 NETS lens</b><span>${sc.lens}</span></div>` : ""}
       <div class="sm-nav"><button class="btn" data-act="st-back"${P.i === 0 ? " disabled" : ""}>← Back</button><button class="btn primary" data-act="st-next">${P.i === n - 1 ? "Explain it ➜" : "Next ➜"}</button></div>
     </section>`;
@@ -146,7 +155,7 @@ function playerHtml() {
     <p class="small muted">Episode complete · +${P.xp ?? 0} XP</p>
     <div class="sm-card big flip"><b class="e">${e.card[0]}</b><b>${e.card[1]}</b><span>${e.card[2]}</span></div>
     <h2 class="rv-q">New insight card!</h2>
-    <p class="muted">${doneCount()}/12 collected.${chDone(e.ch) && !(st().boss[e.ch] >= 4) ? ` The Chapter ${CH[e.ch].n} boss is unlocked. 👹` : ""}</p>
+    <p class="muted">${doneCount()}/${N} collected.${chDone(e.ch) && !(st().boss[e.ch] >= 4) ? ` The Chapter ${CH[e.ch].n} boss is unlocked. 👹` : ""}</p>
     <div class="row" style="justify-content:center">
       ${chDone(e.ch) && !(st().boss[e.ch] >= 4) ? `<button class="btn primary" data-boss="${e.ch}">Fight the boss 👹</button>` : nx ? `<button class="btn primary" data-ep="${nx}">Next: ${EP[nx].t} ➜</button>` : ""}
       <button class="btn" data-act="st-map">Back to the map</button></div></section>`;
@@ -208,7 +217,7 @@ export function afterStoryRender() {
   if (ui.spoken === key) return;
   ui.spoken = key;
   const sc = EP[P.ep].screens[P.i];
-  speak(`${P.i === 0 ? EP[P.ep].hook + ". " : ""}${sc.h}. ${visualText(sc.x)}. ${sc.s} ${sc.lens ? "NETS lens: " + sc.lens : ""}`);
+  speak(`${P.i === 0 ? EP[P.ep].hook + ". " : ""}${sc.h}. ${visualText(sc.x)}. ${sc.s} ${sc.ws ? "Your weak spot: " + sc.ws : ""} ${sc.lens ? "NETS lens: " + sc.lens : ""}`);
 }
 
 // Returns "save" (state changed), "draw" (view changed) or null (not ours).
@@ -224,7 +233,7 @@ export function storyClick(d, b, root) {
     }
     case "st-map": stopTimer(); if (canSpeak) speechSynthesis.cancel(); ui.P = ui.B = ui.K = null; return "draw";
     case "st-listen": s.listen = !s.listen; if (!s.listen && canSpeak) speechSynthesis.cancel(); return "save";
-    case "st-speak": { const P = ui.P, sc = EP[P.ep].screens[P.i]; speak(`${sc.h}. ${visualText(sc.x)}. ${sc.s} ${sc.lens || ""}`); return null; }
+    case "st-speak": { const P = ui.P, sc = EP[P.ep].screens[P.i]; speak(`${sc.h}. ${visualText(sc.x)}. ${sc.s} ${sc.ws || ""} ${sc.lens || ""}`); return null; }
     case "st-back": ui.P.i = Math.max(0, ui.P.i - 1); mark(ui.P); return "save";
     case "st-next": {
       const P = ui.P, n = EP[P.ep].screens.length;

@@ -3,8 +3,8 @@
 //  here. No other file needs to change.
 // =============================================================
 
-export const APP_VERSION = "1.9.0";
-export const WHATS_NEW = "Story mode: the rest of the playbook in 12 short episodes, with insight cards, chapter bosses and choose-your-path NETS cases.";
+export const APP_VERSION = "1.10.0";
+export const WHATS_NEW = "Story mode now covers chapters 1 to 3 too: 9 holiday review episodes, one a day from 27 Dec, built around your quiz weak spots.";
 
 export const DEFAULT_NAME = "Tse Siong";
 // Gmail sync ignores emails before this date (editable in Settings).

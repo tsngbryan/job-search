@@ -1,6 +1,6 @@
 // Offline support. Online: always fetch fresh files (and refresh the offline copy).
 // Offline: serve the saved copy. Bump CACHE_VERSION on every release.
-const CACHE_VERSION = "jobquest-v1.9.0";
+const CACHE_VERSION = "jobquest-v1.10.0";
 const ASSETS = [
   "./", "./index.html", "./styles.css", "./manifest.webmanifest",
   "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png",

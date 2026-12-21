@@ -489,3 +489,5 @@ summary { cursor: pointer; }
 .sv-bars { display: grid; gap: 6px; }
 .sv-bars > div { display: grid; grid-template-columns: minmax(90px, 38%) 1fr auto; gap: 8px; align-items: center; font-size: .85rem; }
 @media (prefers-reduced-motion: reduce) { .sm-node.next .sm-dot, .sm-card.flip, .sm-screen { animation: none !important; } }
+.sm-season { margin: 22px 2px 0; display: grid; gap: 2px; }
+.sm-ws { border-left-color: #8b5cf6; background: color-mix(in srgb, #8b5cf6 10%, var(--card)); }
