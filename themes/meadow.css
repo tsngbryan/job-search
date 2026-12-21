@@ -125,6 +125,7 @@
 :root[data-style="meadow"] .tabs a[data-tab="wins"]::before { content: "🌻"; }
 :root[data-style="meadow"] .tabs a[data-tab="stats"]::before { content: "⛅"; }
 :root[data-style="meadow"] .tabs a[data-tab="settings"]::before { content: "🍃"; }
+:root[data-style="meadow"] .tabs a[data-tab="revise"]::before { content: "🌱"; }
 :root[data-style="meadow"] .tabs a.on { background: #4f9a571f; border-radius: 999px; }
 :root[data-style="meadow"] #toasts { bottom: calc(96px + env(safe-area-inset-bottom)); }
 

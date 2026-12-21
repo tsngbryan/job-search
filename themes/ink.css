@@ -134,6 +134,7 @@
 :root[data-style="ink"] .tabs a[data-tab="wins"]::before { content: "勝"; }
 :root[data-style="ink"] .tabs a[data-tab="stats"]::before { content: "數"; }
 :root[data-style="ink"] .tabs a[data-tab="settings"]::before { content: "設"; }
+:root[data-style="ink"] .tabs a[data-tab="revise"]::before { content: "習"; }
 :root[data-style="ink"] .tabs a.on, :root[data-style="ink"] .tabs a.on::before { color: var(--accent); }
 
 :root[data-style="ink"] .toast { background: var(--ink); color: var(--paper); border-radius: 0; }

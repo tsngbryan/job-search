@@ -9,6 +9,9 @@ A fun, accountable job-search tracker that runs in your browser. It has daily an
 2. iPhone: tap **Share → Add to Home Screen**. Android: tap **⋮ → Install app**.
 3. It opens full-screen and works offline.
 
+## Revise tab (Holiday line)
+A daily 5-minute revision round for interview prep: one refresher note, a short stack of spaced-repetition flashcards (weak spots first, missed cards come back sooner) and one interview scenario. Each round lights a stop on the holiday line (27 Dec to 12 Jan) and earns XP. It also has searchable refreshers, a 60-second pitch timer and a progress view. Works offline like the rest of the app. Edit the cards and notes in `js/revise-content.js`; keep the ids, since progress is saved against them.
+
 ## Your data
 - Everything is saved **only in this browser on this device** (localStorage). Nothing goes into this repo or onto a server.
 - **Back up regularly:** Settings → *Export backup (JSON)*. The Today tab reminds you after 7 days.
@@ -39,6 +42,7 @@ No build step. Edit a file, commit, push, and the site updates in a minute or tw
 |---|---|
 | Affirmations, badges, levels, XP values, statuses, effort types, wording | `js/content.js` |
 | How emails are classified and matched | `js/email-rules.js` |
+| Revision cards, refreshers, scenarios, pitch beats | `js/revise-content.js` |
 | Colours and look | the variables at the top of `styles.css` |
 
 After changing files, bump `CACHE_VERSION` in `sw.js` so installed phones pick up the new version.

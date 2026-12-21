@@ -8,6 +8,7 @@ import { renderJob } from "./views/job.js";
 import { renderWins } from "./views/wins.js";
 import { renderStats } from "./views/stats.js";
 import { renderSettings } from "./views/settings.js";
+import { renderRevise } from "./views/revise.js";
 
 const params = new URLSearchParams(location.search);
 
@@ -18,6 +19,7 @@ const routes = [
   [/^#\/wins$/, renderWins, "wins"],
   [/^#\/stats$/, renderStats, "stats"],
   [/^#\/settings$/, renderSettings, "settings"],
+  [/^#\/revise$/, renderRevise, "revise"],
 ];
 
 let lastHash = "";

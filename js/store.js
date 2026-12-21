@@ -22,6 +22,7 @@ export function defaults() {
     gmailInbox: [],
     gmailSeenIds: [],
     gmailLog: [],   // what the last sync saw: { date, from, subject, result }
+    revise: { c: {}, days: {}, sc: {}, tv: {}, said: 0 }, // Revise tab: cards, rounds by day, scenarios, refreshers seen
   };
 }
 
@@ -33,6 +34,7 @@ export function migrate(data) {
   out.settings = { ...d.settings, ...(data.settings || {}) };
   out.settings.gmail = { ...d.settings.gmail, ...((data.settings || {}).gmail || {}) };
   out.progress = { ...d.progress, ...(data.progress || {}) };
+  out.revise = { ...d.revise, ...(data.revise || {}) };
   for (const k of ["applications", "effort", "wins", "moods", "reviews", "gmailInbox", "gmailSeenIds", "gmailLog"]) {
     if (!Array.isArray(out[k])) out[k] = [];
   }

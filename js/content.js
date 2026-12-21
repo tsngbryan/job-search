@@ -3,8 +3,8 @@
 //  here. No other file needs to change.
 // =============================================================
 
-export const APP_VERSION = "1.5.0";
-export const WHATS_NEW = "Classic style is back, clearer fonts, and each style now has its own character.";
+export const APP_VERSION = "1.6.0";
+export const WHATS_NEW = "New Revise tab: a 5-minute daily round of refreshers, flashcards and interview scenarios that works offline.";
 
 export const DEFAULT_NAME = "Tse Siong";
 // Gmail sync ignores emails before this date (editable in Settings).
@@ -121,6 +121,7 @@ export const XP = {
   review: 20,
   dailyGoal: 10,
   weeklyGoal: 30,
+  revise: 10,      // first revision round of the day (extra rounds get half)
 };
 
 // XP needed to reach each level (index = level - 1).

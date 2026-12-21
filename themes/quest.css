@@ -144,6 +144,7 @@
 :root[data-style="quest"] .tabs a[data-tab="wins"]::before { content: "🛡️"; }
 :root[data-style="quest"] .tabs a[data-tab="stats"]::before { content: "🗺️"; }
 :root[data-style="quest"] .tabs a[data-tab="settings"]::before { content: "⚒️"; }
+:root[data-style="quest"] .tabs a[data-tab="revise"]::before { content: "📖"; }
 :root[data-style="quest"] .tabs a.on { color: #fbe3a0; }
 
 :root[data-style="quest"] .toast { background: #3b2414; color: #fbe3a0; border: 1px solid var(--gold); border-radius: 2px; }
