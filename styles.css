@@ -409,3 +409,17 @@ summary { cursor: pointer; }
 @media (max-width: 380px) { .hs b { width: 14px; height: 14px; border-width: 2px; } .hl-tr { top: 5px; } .tabs a { font-size: .66rem; } .rv-kp.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .rv-mini { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 4px 2px; }
 .rv-head .pill { white-space: normal; overflow-wrap: anywhere; }
+.rv-bridge { margin: 0; font-size: .9rem; padding: 8px 12px; border-radius: 12px; background: var(--soft); }
+.rv-ticks { display: grid; gap: 8px; }
+.rv-tick { font: inherit; text-align: left; color: var(--text); background: var(--bg); border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 44px; cursor: pointer; }
+.rv-tick.on { border-color: #22c55e; background: color-mix(in srgb, #22c55e 14%, var(--bg)); }
+.rv-model { border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; }
+.rv-model .pill { justify-self: start; }
+.rv-model p { margin: 0; line-height: 1.6; }
+.rv-model mark { background: color-mix(in srgb, var(--accent2) 35%, transparent); color: inherit; border-radius: 4px; padding: 0 2px; }
+.rv-nums { display: flex; flex-wrap: wrap; gap: 6px; }
+.rv-nums .chip { cursor: default; font-size: .85rem; }
+.rv-sub { margin: 16px 0 6px; font-size: 1rem; }
+.rv-qrow { width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; font: inherit; color: var(--text); background: none; border: 0; border-top: 1px solid var(--line); padding: 10px 2px; cursor: pointer; }
+.rv-qrow .grow { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.rv-best { flex: none; font-size: .85rem; padding: 2px 8px; border-radius: 99px; background: var(--soft); }

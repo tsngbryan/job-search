@@ -14,15 +14,15 @@ const TRIP = ["2026-12-27", "2027-01-12"];   // holiday days shown as stops
 const IV = "2027-01-19";                     // interview day
 const ROUND_ITEMS = 7;
 const TOPIC = Object.fromEntries(D.topics.map(t => [t.id, t]));
-const ITEM = Object.fromEntries(D.items.map(i => [i.id, i]));
+const STUDIO = Object.fromEntries(D.studio.map(a => [a.id, a]));
 const KIND = {
   mc: ["🎯", "Quick pick"], tf: ["🙅", "Fact or myth"], order: ["🧩", "Put in order"],
-  match: ["🔗", "Match the pairs"], say: ["🎤", "Say it out loud"], scen: ["🗺️", "Scenario"],
+  match: ["🔗", "Match the pairs"], say: ["🎤", "Answer it"], scen: ["🗺️", "Scenario"],
 };
 const PRI = { 1: "Must know for NETS", 2: "Good to know", 3: "Bonus" };
 
 // UI state that survives re-renders while the app is open.
-const ui = { pane: "today", R: null, done: null, q: "", open: "", flash: null, root: null, L: null, pt: null, t0: 0 };
+const ui = { A: null, pane: "today", R: null, done: null, q: "", open: "", flash: null, root: null, L: null, pt: null, t0: 0 };
 
 const S = () => state.revise;
 const rounds = () => Object.values(S().days).reduce((a, b) => a + b, 0);
@@ -176,10 +176,7 @@ function stepHtml(s) {
       <div>${s.right.map(i => `<button class="rv-tile${s.locked.includes(i) ? ` lock c${s.locked.indexOf(i) % 4}` : ""}" data-mr="${i}"${s.locked.includes(i) || s.over ? " disabled" : ""}>${it.o[i][1]}</button>`).join("")}</div></div>`;
     if (s.over) body += feedback(s, it.y);
   } else if (s.k === "say") {
-    body = `<h2 class="rv-q">${it.q}</h2>`;
-    body += !s.shown ? `<p class="muted">Say it out loud first. Talking it through is interview practice.</p><button class="btn primary big" data-act="show">I've said it, show me ➜</button>`
-      : `<div class="rv-fb"><ul>${it.a.map(x => `<li>${x}</li>`).join("")}</ul></div>
-        ${s.over ? `<button class="btn primary big" data-act="next">Next ➜</button>` : `<p class="small muted center">How did you do?</p><div class="rv-rate"><button class="btn miss" data-self="0">Missed a lot</button><button class="btn" data-self="1">Mostly</button><button class="btn ok" data-self="2">Nailed it</button></div>`}`;
+    body = answerBody(STUDIO[it.a], s, true);
   }
   return `<section class="card rv-card">${chipFor(s)}${body}</section>`;
 }
@@ -306,12 +303,46 @@ function practise(tid) {
   ui.R = { steps: [{ k: "bite", topic: TOPIC[tid] }, ...its.map(step), { k: "scen", id: sc.id, it: sc, perm: shuffle([...sc.o.keys()]), over: false, err: 0 }], i: 0, combo: 0, best: 0, right: 0, total: 0, missed: [], requeued: {} };
 }
 
+// ---------- answer studio ----------
+// st: { phase: 0 answer out loud, 1 tick points, 2 compare; ticks: [] }
+function answerBody(a, st, inRound) {
+  st.ticks ||= []; st.phase ||= 0;
+  const tag = a.kind === "gap"
+    ? `<p class="rv-bridge">🌉 <b>Bridge it, don't claim it.</b> Say what you did that's closest, then how you'd do it here. Closest to: ${a.from}</p>`
+    : `<p class="rv-bridge">📖 <b>From your experience:</b> ${a.from}</p>`;
+  let h = `<h2 class="rv-q">“${a.q}”</h2>${tag}`;
+  if (st.phase === 0) return h + `<p class="muted">Answer out loud first, about 60 to 90 seconds. Then check yourself against the key points.</p>
+    <button class="btn primary big" data-act="sa-ready">I've answered ➜ check my points</button>`;
+  if (st.phase === 1) return h + `<p class="small muted">Tap every point you actually covered. Be honest, no one's watching. 😄</p>
+    <div class="rv-ticks">${a.pts.map((p, i) => `<button class="rv-tick${st.ticks.includes(i) ? " on" : ""}" data-tick="${i}" aria-pressed="${st.ticks.includes(i)}">${st.ticks.includes(i) ? "✅" : "⬜"} ${p}</button>`).join("")}</div>
+    <button class="btn primary big" data-act="sa-check">Show the model answer ➜</button>`;
+  const n = st.ticks.length, tot = a.pts.length, miss = a.pts.filter((_, i) => !st.ticks.includes(i));
+  const verdict = n / tot >= 0.8 ? "Strong answer! 🎉" : n / tot >= 0.5 ? "Solid base. Add the missing beats." : "Good start. Borrow from the model below.";
+  return h + `<div class="rv-fb ${n / tot >= 0.8 ? "good" : "bad"}"><b>${n}/${tot} key points · ${verdict}</b>
+      ${miss.length ? `<div class="small">Missed: ${miss.join(" · ")}</div>` : ""}</div>
+    <div class="rv-model"><span class="pill">💬 Model answer</span><p>${a.m}</p></div>
+    <div class="rv-nums">${a.num.map(x => `<span class="chip">🔢 ${x}</span>`).join("")}</div>
+    <p class="small muted">💡 ${a.tip}</p>
+    ${inRound ? `<button class="btn primary big" data-act="next">Next ➜</button>`
+      : `<div class="row"><button class="btn" data-act="sa-again">Try it again</button><button class="btn primary" data-act="sa-back">All questions</button></div>`}`;
+}
+function studioList() {
+  const row = a => { const b = (S().as || {})[a.id]; return `<button class="rv-qrow" data-studio="${a.id}"><span class="grow">${a.q}<span class="small muted">${a.from}</span></span>
+    <b class="rv-best">${b === undefined ? "New" : `${b}/${a.pts.length}`}</b></button>`; };
+  return `<section class="card"><h2 class="rv-h">🎙️ Answer studio</h2>
+    <p class="small muted">Answer out loud, tick the key points you hit, then compare with a model answer and the numbers to quote.</p>
+    <h3 class="rv-sub">📖 From your experience</h3>${D.studio.filter(a => a.kind === "story").map(row).join("")}
+    <h3 class="rv-sub">🌉 Bridge the gap <span class="small muted">scope you haven't owned yet</span></h3>${D.studio.filter(a => a.kind === "gap").map(row).join("")}</section>`;
+}
+
 // ---------- drills ----------
 function drillPane() {
   if (ui.L) return lightningHtml();
+  if (ui.A) return `<section class="card rv-card">${answerBody(STUDIO[ui.A.id], ui.A, false)}</section>`;
   return `<section class="card rv-card center rv-lcard"><div class="rv-emoji">⚡</div><h2 class="rv-q">Lightning round</h2>
       <p class="muted">60 seconds of quick picks and fact-or-myth. How many can you get?${S().best ? ` Your best: <b>${S().best}</b>.` : ""}</p>
       <button class="btn primary big" data-act="lightning">Go! ⚡</button></section>
+    ${studioList()}
     <section class="card">
       <h2 class="rv-h">🎤 60-second pitch</h2>
       <p class="small muted">Say it out loud against the clock; the beats light up as you go. They're a sample shape: swap in your own lines.</p>
@@ -356,7 +387,7 @@ function draw() { if (ui.root?.isConnected) renderRevise(ui.root); }
 export function renderRevise(root) {
   ui.root = root;
   const body = { today: todayPane, ref: refPane, drill: drillPane, prog: progPane }[ui.pane]();
-  const playing = ui.pane === "today" ? !!ui.R : ui.pane === "drill" && ui.L && !ui.L.over;
+  const playing = ui.pane === "today" ? !!ui.R : ui.pane === "drill" && ((ui.L && !ui.L.over) || !!ui.A);
   root.innerHTML = `${playing ? `<div class="rv-mini"><b>🚆 Holiday line</b><span class="small muted">${Math.max(0, daysBetween(today(), IV))} days to go · 🔥 ${streak()}</span></div>` : line()}
     <div class="chips scroll rv-tabs" role="tablist">${PANES.map(([k, l]) => `<button class="chip big${ui.pane === k ? " on" : ""}" data-pane="${k}" role="tab" aria-selected="${ui.pane === k}">${l}</button>`).join("")}</div>
     <div class="rv-pane">${body}</div>`;
@@ -376,7 +407,7 @@ export function renderRevise(root) {
     const b = e.target.closest("button");
     if (!b || b.disabled) return;
     const d = b.dataset;
-    if (d.pane) { if (ui.L && !ui.L.over && d.pane !== "drill") { ui.L = null; clearInterval(ui.lt); } ui.pane = d.pane; return draw(); }
+    if (d.pane) { if (ui.L && !ui.L.over && d.pane !== "drill") { ui.L = null; clearInterval(ui.lt); } if (d.pane === "drill") ui.A = null; ui.pane = d.pane; return draw(); }
     if (d.topic) { ui.pane = "ref"; ui.q = ""; ui.open = d.topic; ui.scrollTo = `#rf-${d.topic}`; return draw(); }
     if (d.open) { ui.open = ui.open === d.open ? "" : d.open; return draw(); }
     if (d.practice) { practise(d.practice); ui.scrollTo = ".rv-tabs"; return draw(); }
@@ -401,8 +432,29 @@ export function renderRevise(root) {
         if (+d.mr === s.sel) { s.locked.push(s.sel); s.sel = -1; if (s.locked.length === s.it.o.length) settle(s, gradeByErrors(s.err)); return s.over ? save() : draw(); }
         s.err++; ui.flash = `[data-mr="${d.mr}"]`; return draw();
       }
-      if (d.act === "show") { s.shown = true; return draw(); }
-      if (d.self !== undefined) { settle(s, +d.self); return save(); }
+      if (s.k === "say") {
+        if (d.act === "sa-ready") { s.phase = 1; return draw(); }
+        if (d.tick !== undefined) { const i = +d.tick; s.ticks = s.ticks.includes(i) ? s.ticks.filter(x => x !== i) : [...s.ticks, i]; return draw(); }
+        if (d.act === "sa-check") {
+          s.phase = 2; const a = STUDIO[s.it.a], r = s.ticks.length / a.pts.length;
+          S().as ||= {}; S().as[a.id] = Math.max(S().as[a.id] || 0, s.ticks.length);
+          settle(s, r >= 0.8 ? 2 : r >= 0.5 ? 1 : 0); return save();
+        }
+      }
+    }
+    // answer studio (Drills)
+    if (d.studio) { ui.A = { id: d.studio, phase: 0, ticks: [] }; ui.scrollTo = ".rv-tabs"; return draw(); }
+    if (ui.A && ui.pane === "drill") {
+      if (d.act === "sa-ready") { ui.A.phase = 1; return draw(); }
+      if (d.tick !== undefined) { const i = +d.tick, t = ui.A.ticks; ui.A.ticks = t.includes(i) ? t.filter(x => x !== i) : [...t, i]; return draw(); }
+      if (d.act === "sa-check") {
+        ui.A.phase = 2; const a = STUDIO[ui.A.id], n = ui.A.ticks.length;
+        S().as ||= {}; const first = S().as[a.id] === undefined; S().as[a.id] = Math.max(S().as[a.id] || 0, n);
+        if (n / a.pts.length >= 0.8) confetti();
+        if (first) award(5, "Answer practised 🎙️"); return save();
+      }
+      if (d.act === "sa-again") { ui.A = { id: ui.A.id, phase: 0, ticks: [] }; return draw(); }
+      if (d.act === "sa-back") { ui.A = null; ui.scrollTo = ".rv-tabs"; return draw(); }
     }
     switch (d.act) {
       case "start": startRound(); ui.scrollTo = ".rv-tabs"; return draw();
@@ -413,7 +465,7 @@ export function renderRevise(root) {
         if (ui.pt) { clearInterval(ui.pt); ui.pt = null; b.textContent = "Start"; return; }
         ui.t0 = Date.now(); ui.pt = setInterval(pitchTick, 250); pitchTick(); b.textContent = "Stop"; return;
       case "reset":
-        if (d.armed) { state.revise = { c: {}, days: {}, sc: {}, tv: {}, said: 0, best: 0 }; ui.R = null; ui.done = null; save(); toast("Fresh start. The line is clear."); }
+        if (d.armed) { state.revise = { c: {}, days: {}, sc: {}, tv: {}, said: 0, best: 0, as: {} }; ui.R = null; ui.done = null; save(); toast("Fresh start. The line is clear."); }
         else { d.armed = 1; b.textContent = "Tap again to wipe revision progress"; }
     }
   });

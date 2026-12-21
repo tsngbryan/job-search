@@ -3,8 +3,8 @@
 //  here. No other file needs to change.
 // =============================================================
 
-export const APP_VERSION = "1.7.0";
-export const WHATS_NEW = "Revise is now a game: quick picks, fact or myth, put in order, match the pairs, combos, a lightning round and a prioritised cheat sheet.";
+export const APP_VERSION = "1.8.0";
+export const WHATS_NEW = "Answer studio: 13 interview questions with key points to tick, model answers and numbers to quote.";
 
 export const DEFAULT_NAME = "Tse Siong";
 // Gmail sync ignores emails before this date (editable in Settings).
